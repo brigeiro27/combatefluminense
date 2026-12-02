@@ -1,0 +1,19 @@
+Combate Fluminense — versão para hospedar fora do Claude
+
+Conteúdo
+- index.html: o jogo
+- favelas.json, base_estado.json, edicoes.json: dados do mapa
+- fonts/: fontes Anton e Fira Sans (licença SIL OFL, arquivos OFL-*.txt)
+
+Como publicar (Netlify Drop, o jeito mais simples)
+1. Num computador, descompacte este arquivo. Vai aparecer a pasta "combate-fluminense".
+2. Abra https://app.netlify.com/drop e arraste a pasta inteira para a página.
+3. Crie uma conta gratuita e "reivindique" o site (claim). Sem isso, o site some em cerca de uma hora.
+4. Em Site configuration > Change site name, escolha o endereço, por exemplo combate-fluminense.netlify.app.
+
+Para atualizar depois: no painel do site, aba Deploys, arraste a pasta nova.
+
+Observações
+- Abrir o index.html com dois cliques no computador não funciona: o navegador bloqueia a leitura dos arquivos de dados. Precisa estar num site (ou num servidor local).
+- Fora do Claude, o editor do mapa salva só no navegador de quem editou. As edições já feitas estão incluídas em edicoes.json.
+- Partidas salvas e conquistas ficam no navegador de cada pessoa.

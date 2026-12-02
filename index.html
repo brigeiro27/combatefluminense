@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Combate Fluminense</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cpath d='M16 0h10a6 6 0 0 1 6 6v10H16zM0 16h16v16H6a6 6 0 0 1-6-6z' fill='%231b8ea5'/%3E%3Crect x='.5' y='.5' width='31' height='31' rx='5.5' fill='none' stroke='%23000' stroke-opacity='.15'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fira-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/fira-600.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
+<style>
+/* VOICE occasion: a sober strategy simulation, tense but never celebratory
+   IDEA the state's own flag over a planning-office wall map: white and blue quarters framing the real favela map
+   PICTURE the quartered flag of the state of Rio de Janeiro waving at the opening, then the real map of the state
+   COLOUR paper and ink UI, flag blue as the one accent, blue sea, concrete land, faction colours as the only saturated marks
+   TYPE Anton (poster headline) for titles and figures + Fira Sans for text, both shipped with the page
+   LAYOUT phone: status bar with flag stripe, full map, bottom sheet and action bar; laptop: map left, panel right */
+@font-face{font-family:'Fira Sans';font-weight:400;font-display:swap;src:url(fonts/fira-400.woff) format('woff')}
+@font-face{font-family:'Fira Sans';font-weight:500;font-display:swap;src:url(fonts/fira-500.woff) format('woff')}
+@font-face{font-family:'Fira Sans';font-weight:600;font-display:swap;src:url(fonts/fira-600.woff) format('woff')}
+@font-face{font-family:'Fira Sans';font-weight:700;font-display:swap;src:url(fonts/fira-700.woff) format('woff')}
+@font-face{font-family:'Anton';font-weight:400;font-display:swap;src:url(fonts/anton.woff) format('woff')}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#15171a);--paper:light-dark(#fffdf8,#1d2024);--ink:light-dark(#17191c,#eceae4);--mute:light-dark(#5f5b53,#a9a59c);
+--line:light-dark(#ddd6c8,#33373d);--land:light-dark(#e7e4dc,#2d2f31);--sea:light-dark(#c9e3ea,#10272e);--seat:light-dark(#2a6f80,#86c3d1);--uf:light-dark(#efede8,#202224);--road:light-dark(#f0d675,#7a6a2c);--exp:light-dark(#f2b705,#e0a800);--expc:light-dark(#9c7400,#3d3000);--expt:light-dark(#6b4f00,#f5d36b);--div:light-dark(#c2c2bd,#505358);--place:light-dark(#7d7d77,#a3a39d);--flag:#1b8ea5;--rj:light-dark(#0f7a90,#5cc0d3);--rjink:light-dark(#fff,#0b1d22);
+--neu:light-dark(#bdb7aa,#5d5a53);--acc:#c8322b;--ok:#2f8a4f;--warn:#d98a1c;--bad:#c8322b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 'Fira Sans',system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top{position:relative;display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:8px;font:400 21px/1 Anton,Impact,system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap}
+.flagmark{display:inline-block;flex:none;width:26px;height:18px;border-radius:3px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:linear-gradient(90deg,#fff 50%,var(--flag) 50%) top/100% 50% no-repeat,linear-gradient(90deg,var(--flag) 50%,#fff 50%) bottom/100% 50% no-repeat}
+.brandline{display:flex;align-items:center;gap:8px;font:400 18px/1 Anton,Impact,system-ui,sans-serif;letter-spacing:.02em;color:var(--mute);margin-bottom:10px}
+.stat{display:flex;flex-direction:column;line-height:1.1;white-space:nowrap}
+.stat small{font-size:13px;color:var(--mute)}
+.stat b{font:400 19px/1.15 Anton,Impact,system-ui,sans-serif;letter-spacing:.015em}
+.ent-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px 4px 6px;min-height:36px;font-weight:600;white-space:nowrap}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+.spacer{flex:1}
+.veu.opaco{background:var(--bg)}
+.suspbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.suspbar i{display:block;height:100%;width:0;background:var(--rj);animation:susp 2s linear forwards}
+@keyframes susp{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.suspbar i{animation:none;width:100%}}
+ol.como{padding-left:20px;margin:12px 0 0}ol.como li{margin:0 0 10px}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:5px;z-index:4;pointer-events:none;background:linear-gradient(90deg,#fff 50%,var(--flag) 50%) top/100% 50% no-repeat,linear-gradient(90deg,var(--flag) 50%,#fff 50%) bottom/100% 50% no-repeat;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.hero{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:2/1;max-height:240px;width:100%;margin:0 0 18px;box-shadow:0 10px 30px -12px rgb(0 0 0/.35);background:var(--flag)}
+.hero svg{display:block;width:100%;height:100%}
+.hero .wave{animation:onda 7s ease-in-out 2 alternate}
+@keyframes onda{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+@media(prefers-reduced-motion:reduce){.hero .wave{animation:none}}
+.pips{display:flex;gap:3px}.pips i{width:9px;height:9px;border-radius:50%;background:var(--line)}.pips i.on{background:var(--ink)}
+.mapwrap{position:relative;overflow:hidden}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font:600 22px/1 'Fira Sans',system-ui,sans-serif;box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.legend{position:absolute;left:10px;top:10px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 80px)}
+.legend span{display:inline-flex;align-items:center;gap:5px;background:color-mix(in srgb,var(--paper) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 4px;font:600 13px/1.6 'Fira Sans',system-ui,sans-serif;white-space:nowrap}
+.banner{position:fixed;left:10px;right:66px;top:calc(env(safe-area-inset-top) + 64px);z-index:8;box-shadow:0 4px 16px rgb(0 0 0/.25);background:var(--ink);color:var(--paper);border-radius:12px;padding:8px 8px 8px 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:15px;font-weight:600}
+.banner span{flex:1 1 140px}
+.banner button{background:var(--paper);color:var(--ink);border:0;border-radius:8px;min-height:40px;padding:0 12px;font-weight:600;font-size:15px}
+.info{position:absolute;left:0;right:0;bottom:0;z-index:5;max-height:56%;overflow:auto;background:var(--paper);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgb(0 0 0/.12);padding:14px 16px 16px}
+.info[hidden],.banner[hidden]{display:none}
+.acts{display:flex;gap:8px;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--paper);border-top:1px solid var(--line)}
+.acts .btn{flex:1}
+.btn{min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 14px;font-weight:600;font-size:16px}
+.btn.pri{background:var(--rj);border-color:var(--rj);color:var(--rjink)}
+.btn.sm{min-height:40px;font-size:15px;padding:0 10px}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn:focus-visible,.zoom button:focus-visible,.ent-chip:focus-visible,.card:focus-visible,.seg button:focus-visible{outline:3px solid var(--rj);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .btn{flex:1 1 140px}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance}
+h1,h2{font-family:Anton,Impact,system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(40px,11vw,58px);line-height:1}
+h2{font-size:32px}
+h3{font-family:'Fira Sans',system-ui,sans-serif;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin:12px 0}
+.kv{background:var(--bg);border-radius:10px;padding:8px 10px}
+.kv small{display:block;font-size:13px;color:var(--mute)}
+.kv b{font:400 21px/1.15 Anton,Impact,system-ui,sans-serif;letter-spacing:.015em;white-space:nowrap}
+.kv b.cqn{font:700 17px/1.25 'Fira Sans',system-ui,sans-serif;letter-spacing:0;white-space:normal}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px}
+.meter i{display:block;height:100%}
+.sec{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);margin:2px 4px 2px 0}
+.veu{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);display:grid;place-items:end center}
+.veu[hidden]{display:none}
+.sheet{width:min(720px,100%);max-height:92%;overflow:auto;background:var(--paper);border-radius:18px 18px 0 0;border:1px solid var(--line);padding:20px max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-shadow:0 -10px 40px rgb(0 0 0/.2)}
+.sheet.full{max-height:100%;height:100%;border-radius:0;width:100%;max-width:none}
+.inner{max-width:760px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0}
+.card{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;align-content:start}
+.card[aria-pressed=true]{border-color:var(--rj);box-shadow:inset 0 0 0 1.5px var(--rj)}
+.card .dot{width:34px;height:34px;grid-row:span 2;display:grid;place-items:center;font:700 12px 'Fira Sans',system-ui,sans-serif;color:#fff}
+.card b{font:400 22px/1.1 Anton,Impact,system-ui,sans-serif;letter-spacing:.015em}
+.card p{margin:0;font-size:14px;color:var(--mute);grid-column:2}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:42px;border:0;background:transparent;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--rj);color:var(--rjink)}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--ink);border-radius:12px;margin:14px 0;font-weight:600}
+label.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--rj)}
+.termo{background:var(--bg);border-left:0;border-radius:12px;padding:14px 16px;font-size:16px}
+input[type=text],input[type=number],select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+input[type=range]{width:100%;height:44px;accent-color:var(--rj)}
+.vbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:6px 0 2px}.vbar span{display:block}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.banner button:disabled{opacity:.4}
+label.f{display:block;margin:12px 0 6px;font-weight:600}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log li .dot{width:10px;height:10px;transform:translateY(1px)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font:400 44px/1 Anton,Impact,system-ui,sans-serif}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translateX(-50%);z-index:15;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;max-width:calc(100% - 32px);font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute)}
+@media(min-width:900px){
+.app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr)}
+.top{grid-column:1/-1}
+.side{grid-row:2;grid-column:2;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--paper);min-height:0}
+.info{position:static;max-height:none;flex:1;border:0;border-radius:0;box-shadow:none}
+.info[hidden]{display:block}
+.acts{border-top:1px solid var(--line)}
+}
+@media(max-width:899px){.side{display:contents}.info{position:fixed;bottom:calc(61px + env(safe-area-inset-bottom));max-height:52%}}
+@media(max-width:420px){.brand{display:none}.stat b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <span class="brand"><span class="flagmark" aria-hidden="true"></span>Combate Fluminense</span>
+    <button class="ent-chip" id="chip" data-a="painel" aria-label="Painel do ente"><span class="dot" id="chipDot"></span><span id="chipNome">—</span></button>
+    <div class="stat"><small id="mes">—</small><b id="caixa">—</b></div>
+    <div class="stat"><small>Ações</small><span class="pips" id="pips"></span></div>
+    <span class="spacer"></span>
+    <button class="btn sm" data-a="menu">Menu</button>
+  </header>
+  <div class="mapwrap" id="mapwrap">
+    <canvas id="cv" aria-label="Mapa das favelas do Rio de Janeiro"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="zoom"><button data-a="zin" aria-label="Ampliar">+</button><button data-a="zout" aria-label="Reduzir">−</button><button data-a="zfit" aria-label="Ver o estado inteiro" style="font-size:15px">RJ</button></div>
+    <div class="banner" id="banner" hidden></div>
+  </div>
+  <div class="side">
+    <section class="info" id="info" hidden aria-live="polite"></section>
+    <nav class="acts" id="acts">
+      <button class="btn" data-a="painel">Painel</button>
+      <button class="btn" data-a="diplo">Diplomacia</button>
+      <button class="btn pri" data-a="fimMes" id="btnFim">Encerrar mês</button>
+    </nav>
+  </div>
+</div>
+<div class="veu" id="veu" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ================= dados e constantes ================= */
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const ANO0=2027, DURACAO=60;
+const ENT={
+ cv:{nome:'Comando Vermelho',sigla:'CV',cor:'#c8322b',tinta:'#fff',armas:1.3,inf:45,caixa:500,apoio:55,capAp:35,atk:1.15,def:1,renda:1,lobby:1,press:1.3,agr:1.25,
+  desc:'Mais favelas, mais população e mais caixa. Ataca forte, mas cada confronto gera mais pressão. Negocia com a corrupção: o acerto sai mais barato com clima político moderado, e governos linha-dura concentram operações contra ele.'},
+ tcp:{nome:'Terceiro Comando Puro',sigla:'TCP',cor:'#2f6fd1',tinta:'#fff',armas:1.15,inf:22,caixa:300,apoio:65,capAp:42,atk:1,def:1.1,renda:1,lobby:1.5,press:1,agr:1.3,
+  desc:'Em crescimento, com mais apoio dos moradores e coesão interna, mas pouco acesso político (lobby mais caro). Coordena melhor as coligações: aliados vizinhos somam força nos ataques. Se o QG no Complexo de Israel for atacado, há retaliação, que eleva a pressão na cidade e endurece o clima político.'},
+ ada:{nome:'Amigos dos Amigos',sigla:'ADA',cor:'#2e9e5b',tinta:'#fff',armas:.95,inf:15,caixa:150,apoio:50,capAp:35,atk:1,def:1,renda:1,lobby:1.2,press:1,agr:1.5,
+  desc:'Enfraquecido, com poucas favelas. Começa aliado do TCP. Modo difícil para quem quer reerguer um ente que já existe.'},
+ mil:{nome:'Milícia',sigla:'MIL',cor:'#7a4fb0',tinta:'#fff',armas:1.2,inf:55,caixa:450,apoio:62,capAp:72,atk:1,def:1,renda:1.4,lobby:.8,press:1,agr:1.45,
+  desc:'Promete ordem onde há violência: chega com apoio alto, que cai quanto mais tempo fica. Renda maior pela extorsão. A PM a vê como mal menor, e é o único ente que pode pedir operação conjunta com a polícia. Em baixa: começa perdendo influência.'},
+ pm:{nome:'Polícia Militar',sigla:'PM',cor:'#2b3f55',tinta:'#fff',armas:1.5,inf:50,caixa:350,apoio:45,capAp:45,atk:1,def:1.1,renda:0,lobby:1,press:1,agr:1,
+  desc:'Vive da verba do Estado e de metade da renda das áreas que ocupa; começa no Morro Tavares Bastos, sede do BOPE. Faz operações, ocupações e, a cada 4 meses, uma ocupação garantida com o BOPE. Violência demais gera reação de grupos de direitos humanos; arrego traz dinheiro, mas derruba a aprovação. Bom aparato, pouca vontade política.'},
+ pcc:{nome:'Primeiro Comando da Capital',sigla:'PCC',cor:'#e0962a',tinta:'#1b1205',armas:1.25,inf:75,caixa:1500,apoio:50,capAp:45,atk:1.1,def:1,renda:1,lobby:.6,press:1,agr:1.6,
+  desc:'Estrutura quase mafiosa e mais política. Começa sem favelas, com muito caixa e lobby. Cresce negociando territórios e lavando dinheiro; a violência é pontual (um ataque por mês).'},
+ eu:{nome:'Seu ente',sigla:'EU',cor:'#13a8a8',tinta:'#fff',armas:.9,inf:10,caixa:200,apoio:60,capAp:40,atk:1,def:1,renda:1,lobby:1,press:1,agr:1.3,
+  desc:'Comece do zero com uma única favela. Escolha nome, cor e um perfil.'},
+ neu:{nome:'Sem domínio mapeado',sigla:'—',cor:null,tinta:'#222'}
+};
+const ARMED=['cv','tcp','ada','mil','pcc','eu'];
+const ORDEM=['cv','tcp','ada','mil','pcc','eu','pm'];
+const REL0={cv:{tcp:-80,ada:-70,mil:-60,pcc:30,pm:-70},tcp:{ada:60,mil:10,pcc:-30,pm:-60},ada:{mil:0,pcc:-10,pm:-50},mil:{pcc:-20,pm:30},pcc:{pm:-40}};
+function rel0(a,b){if(a===b)return 100;if(a==='eu'||b==='eu')return(a==='pm'||b==='pm')?-30:0;return REL0[a]?.[b]??REL0[b]?.[a]??0}
+const relK=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function rel(a,b){if(a===b)return 100;if(!a||!b||a==='neu'||b==='neu')return 0;const k=relK(a,b);return S&&S.rel&&S.rel[k]!=null?S.rel[k]:rel0(a,b)}
+function relMuda(a,b,d){if(!S||!S.rel||a===b||!a||!b||a==='neu'||b==='neu')return;S.rel[relK(a,b)]=clamp(rel(a,b)+d,-100,100)}
+function relRotulo(v){return v>=60?'Muito próximo':v>=30?'Amistoso':v>-30?'Neutro':v>-60?'Tenso':'Hostil'}
+const LEAL0={cv:70,tcp:78,ada:60,mil:55,pcc:65,eu:70,pm:90,neu:50};
+const leal=i=>S&&S.le&&S.le[i]!=null?S.le[i]:60;
+const inv=i=>(S&&S.inv&&S.inv[i])||{r:0,a:0,ar:0,eq:0};
+const INV={r:{n:'Radinho',d:'olheiros com rádio avisam quando a polícia ou rivais chegam',ef:'+6% de defesa por nível',c:(i,l)=>Math.max(1,pe(i)/10000)*(1+.6*l)},
+ a:{n:'Avião',d:'mais vendedores no varejo de drogas',ef:'+12% de renda por nível, mas atrai mais pressão policial',c:(i,l)=>Math.max(1.5,rendaBase(i)*.9*(1+.3*l))},
+ ar:{n:'Armamento',d:'fuzis e munição guardados na favela',ef:'+10% de ataque e +5% de defesa por nível',c:(i,l)=>Math.max(2,S.ef[i]*.25)*(l+1)},
+ eq:{n:'Equipamento',d:'coletes, rádios táticos e veículos',ef:'+10% de defesa e +5% de ataque por nível',c:(i,l)=>Math.max(1.5,S.ef[i]*.15)*(l+1)}};
+function investir(e,i,k){const v={...inv(i)};if(v[k]>=3)return false;const c=INV[k].c(i,v[k]);if(S.E[e].caixa<c)return false;S.E[e].caixa-=c;v[k]++;S.inv[i]=v;if(e===S.player&&S.ach)A().invest++;return true}
+const custoBonus=i=>Math.max(1,S.ef[i]*.1);
+function bonusTropa(e,i){if(S.bon[i]===S.t)return false;const c=custoBonus(i);if(S.E[e].caixa<c)return false;S.E[e].caixa-=c;S.le[i]=clamp(leal(i)+15,0,100);S.bon[i]=S.t;return true}
+function fatorDef(i){const v=inv(i);let m=(1+.06*v.r+.05*v.ar+.10*v.eq)*(.8+leal(i)/250);if(S.mob&&S.mob[i])m*=.6;return m}
+function fatorAtk(list){if(!list.length)return 1;let t=0;for(const j of list){const v=inv(j);t+=(1+.10*v.ar+.05*v.eq)*(.85+leal(j)*.003)}return t/list.length}
+const RMRJ=new Set(['Rio de Janeiro','Belford Roxo','Cachoeiras de Macacu','Duque de Caxias','Guapimirim','Itaboraí','Itaguaí','Japeri','Magé','Maricá','Mesquita','Nilópolis','Niterói','Nova Iguaçu','Paracambi','Petrópolis','Queimados','Rio Bonito','São Gonçalo','São João de Meriti','Seropédica','Tanguá']);
+const regiao=i=>FV[i].m==='Rio de Janeiro'?'cap':RMRJ.has(FV[i].m)?'met':'int';
+const REGN={cap:'capital',met:'região metropolitana',int:'interior'};
+const pmCap=i=>{const r=regiao(i);return Math.max(1,Math.floor(S.E.pm.pool*(r==='cap'?.6:r==='met'?.35:.2)))};
+const pmFor=i=>{const r=regiao(i);return r==='cap'?1:r==='met'?.9:.75};
+function vencendo(a,b){if(!S.gw||!b||b==='neu'||b==='pm')return false;const x=S.gw[a+'>'+b]||0,y=S.gw[b+'>'+a]||0;return x>=2&&x>=y*1.5}
+const custoDes=i=>Math.max(1,Math.round(S.ef[i]*8)/10);
+function comprarDesertores(e,i){const o=S.dono[i];if(o==='neu'||o==='pm'||!S.E[o]||!vencendo(e,o)||!ADJ[i].some(j=>S.dono[j]===e))return null;const c=custoDes(i);if(S.E[e].caixa<c)return null;S.E[e].caixa-=c;
+ const k=Math.max(1,Math.round(S.ef[i]*(.25+rnd()*.15)));S.ef[i]=Math.max(1,S.ef[i]-k);const viz=ADJ[i].filter(j=>S.dono[j]===e).sort((a,b)=>S.ef[b]-S.ef[a]);const ganho=Math.max(0,Math.round(k*.5));if(viz.length)S.ef[viz[0]]+=ganho;
+ S.le[i]=clamp(leal(i)-20,0,100);S.comp[i]={by:e,t:S.t};relMuda(e,o,-4);log(`${entNome(e)} comprou ${k} integrantes de ${entSigla(o)} em ${nome(i)}; ${ganho} passaram para o seu lado. Quem troca de lado é pouco leal.`,e);return{k,ganho}}
+function parceiros(e,i){const o=S.dono[i];return ARMED.filter(x=>x!==e&&x!==o&&S.E[x]&&S.E[x].vivo&&x!=='pcc'&&rel(e,x)>=0&&(o==='neu'||rel(x,o)<0)&&sobra(x,i)>0)}
+const custoParc=i=>Math.max(1.2,Math.round(S.ef[i]*3)/10);
+function chanceParc(e,x,i){const o=S.dono[i];return clamp(.3+rel(e,x)/150+(o!=='neu'&&rel(x,o)<=-40?.2:0)+(S.E[e].inf-S.E[x].inf)/300,.05,.9)}
+const TIERS={f:{n:'Pé na areia',d:'Fácil'},m:{n:'Subida do morro',d:'Médio'},d:{n:'Pão de Açúcar',d:'Difícil'},l:{n:'Cristo Redentor',d:'Lendária'}};
+const VK=['rio','rio_r','est','est_r'];const CQK='dominio-rj-conquistas';
+const ehCid=v=>v.startsWith('rio');
+const A=()=>S.ach;
+let CORSET=new Map();
+const conq=i=>A().conq&&A().conq[i]!=null&&S.dono[i]===S.player;
+const contaTag=t=>own(S.player).filter(i=>conq(i)&&(FV[i].t||[]).includes(t)).length;
+const contaCor=(nm,todos)=>{const st=CORSET.get(nm);if(!st)return 0;let c=0,cq=0;for(const i of st)if(S.dono[i]===S.player){c++;if(conq(i))cq++}return todos?(cq?c:0):cq};
+const PAZMIN=[40,8,80,12];
+const CQ=[
+ {id:'chegou',t:'f',n:()=>'Chegou chegando',d:()=>'Tomar a primeira favela.',ok:()=>A().tomadas>=1},
+ {id:'radinho',t:'f',n:()=>'Radinho na escuta',d:()=>'Fazer o primeiro investimento numa favela.',ok:()=>A().invest>=1},
+ {id:'quieto',t:'f',n:()=>'Deixa quieto',d:()=>'Fechar uma trégua.',ok:()=>A().treguas>=1},
+ {id:'praia',t:'f',n:()=>'Vai dar praia',x:[3,2,4,2],d:x=>`Conquistar e manter ${x} territórios de porto ou orla.`,pr:()=>contaTag('porto')},
+ {id:'bondinho',t:'f',n:()=>'Bondinho de Santa Teresa',x:[10,3,15,4],d:x=>`Tomar ${x} favelas ao longo da partida (retomadas contam).`,pr:()=>A().tomadas},
+ {id:'gente',t:'f',n:()=>'Gente boa',x:[6,2,10,3],d:x=>`Ter apoio de 75 ou mais em ${x} territórios ao mesmo tempo.`,pr:()=>own(S.player).filter(i=>S.ap[i]>=75).length},
+ {id:'azul',t:'f',n:()=>'Conta no azul',x:[6,6,6,6],d:x=>`Fechar ${x} meses seguidos com a renda maior que os custos.`,pr:()=>A().azul},
+ {id:'laje',t:'m',n:()=>'Vista da laje',x:[15,4,20,5],d:x=>`Conquistar e manter ${x} morros estratégicos.`,pr:()=>contaTag('morro')},
+ {id:'saara',t:'m',n:()=>'Saara lotado',x:[6,2,8,3],d:x=>`Conquistar e manter ${x} centros econômicos.`,pr:()=>contaTag('centro')},
+ {id:'avbrasil',t:'m',n:()=>'Engarrafamento na Avenida Brasil',x:[12,4,12,4],d:x=>`Conquistar e manter ${x} territórios ao longo da Avenida Brasil.`,pr:()=>contaCor('Avenida Brasil')},
+ {id:'brt',t:'m',n:()=>'Pegou o BRT lotado',d:()=>'Vencer um ataque mobilizado a mais de 15 km de distância.',ok:()=>A().mobLonge},
+ {id:'parceria',t:'m',n:()=>'Na parceria',x:[3,2,3,2],d:x=>`Vencer ${x} ataques em aliança pontual.`,pr:()=>A().pontuais},
+ {id:'lajebatida',t:'m',n:()=>'Laje batida',x:[5,2,8,3],d:x=>`Levar ${x} favelas ao nível 3 de algum investimento.`,pr:()=>Object.entries(S.inv).filter(([i,v])=>S.dono[i]===S.player&&Math.max(v.r,v.a,v.ar,v.eq)>=3).length},
+ {id:'role',t:'m',n:v=>ehCid(v)?'Carioca de todas as zonas':'Rolé pelo estado',x:[6,5,10,8],d:(x,v)=>ehCid(v)?`Conquistar e manter territórios em ${x} das 6 regiões da cidade (Centro, Zona Sul, Zona Norte, Zona Oeste, Barra e Jacarepaguá, Ilha do Governador).`:`Conquistar e manter territórios em ${x} municípios.`,pr:()=>new Set(own(S.player).filter(conq).map(i=>cidade()?FV[i].z:FV[i].m)).size},
+ {id:'maracana',t:'f',n:()=>'Deu a volta no Maracanã',d:()=>'Retomar uma favela até 2 meses depois de perdê-la.',ok:()=>A().retomada},
+ {id:'manha',t:'m',so:'pm',n:()=>'Ocupação na manha',d:()=>'Jogando de PM, ocupar uma favela com menos de 10% de baixas.',ok:()=>A().ocupManha},
+ {id:'endereco',t:'d',n:()=>'Mudança de endereço',d:()=>'Tomar o QG de uma facção rival.',ok:()=>A().qgTomado},
+ {id:'ninguem',t:'d',n:()=>'Ninguém sobe',x:[3,2,3,2],d:x=>`Segurar o próprio QG contra ${x} ataques.`,pr:()=>A().defQG},
+ {id:'zebra',t:'d',n:()=>'Zebra no Maracanã',d:()=>'Vencer um ataque com menos de 35% de chance.',ok:()=>A().zebra},
+ {id:'amarela',t:'d',n:()=>'Linha Amarela de ponta a ponta',x:[33,12,33,12],d:x=>`Controlar ao mesmo tempo os ${x} territórios ao longo da Linha Amarela, com pelo menos um conquistado na partida.`,pr:()=>contaCor('Linha Amarela',true),xmax:()=>CORSET.get('Linha Amarela')?.size},
+ {id:'fechamento',t:'d',n:()=>'Fechamento total',x:[30,6,60,10],d:x=>`Ter lealdade de 85 ou mais em ${x} territórios ao mesmo tempo.`,pr:()=>own(S.player).filter(i=>leal(i)>=85).length},
+ {id:'camisa',t:'d',n:()=>'Troca de camisa',d:()=>'Comprar desertores numa favela, tomá-la e mantê-la 6 meses sem golpe.',ok:()=>A().camisa},
+ {id:'ilhafiscal',t:'d',exc:'pm',n:()=>'Tesouro da Ilha Fiscal',d:()=>`Juntar ${money(5000)} em caixa.`,ok:()=>S.E[S.player].caixa>=5000},
+ {id:'reveillon',t:'d',n:()=>'Réveillon em Copacabana',x:[100,20,180,40],d:x=>`Conquistar e manter ${x} territórios ao mesmo tempo.`,pr:()=>own(S.player).filter(conq).length},
+ {id:'ronda',t:'d',so:'pm',n:v=>ehCid(v)?'Ronda completa':'Estado presente',x:[6,6,8,5],d:(x,v)=>ehCid(v)?'Jogando de PM, fazer operações bem-sucedidas nas 6 regiões da cidade.':`Jogando de PM, fazer operações bem-sucedidas em ${x} municípios do interior.`,pr:()=>cidade()?A().pmZonas.length:A().pmInterior.length},
+ {id:'aterro',t:'l',n:()=>'Paz no Aterro',x:[12,12,12,12],d:(x,v)=>`Passar ${x} meses seguidos sem sofrer nenhum ataque, controlando pelo menos ${PAZMIN[VK.indexOf(v)]} territórios.`,pr:()=>A().paz||0},
+ {id:'flaflu',t:'l',n:()=>'Fla-Flu de mãos dadas',d:()=>'Fechar aliança com uma facção que começou com relação de −40 ou menos.',ok:()=>A().flaflu},
+ {id:'semcao',t:'l',n:()=>'Sem caô',d:()=>'Vencer antes do fim do prazo, com uma facção ou ente próprio, sem sofrer golpe interno e sem perder o QG.',ok:()=>A().semcao},
+ {id:'puxadinho',t:'l',so:'eu',n:()=>'Começou no puxadinho',x:[60,12,120,20],d:x=>`Com o ente próprio, sair de 1 favela e chegar a ${x}.`,pr:()=>own('eu').length},
+ {id:'t25',t:'f',modo:'total',xp:.25,n:()=>'Esquenta da bateria',d:x=>`Conquistar um quarto dos territórios que não eram seus no começo da partida${x?` (${fmt(x)} nesta partida)`:''}.`,pr:()=>Math.max(0,own(S.player).length-(S.own0||0))},
+ {id:'tbloco',t:'m',modo:'total',n:()=>'Bloco na rua',d:(x,v)=>ehCid(v)?'Controlar todos os territórios de uma das 6 regiões da cidade, com pelo menos um conquistado na partida.':`Controlar todos os territórios de um município que tenha pelo menos ${v==='est'?8:3}, com pelo menos um conquistado na partida.`,ok:()=>blocoNaRua()},
+ {id:'t50',t:'m',modo:'total',xp:.5,n:()=>'Meio de campo',d:x=>`Conquistar metade dos territórios que não eram seus no começo da partida${x?` (${fmt(x)} nesta partida)`:''}.`,pr:()=>Math.max(0,own(S.player).length-(S.own0||0))},
+ {id:'t75',t:'d',modo:'total',xp:.75,n:()=>'Bondinho no topo',d:x=>`Conquistar três quartos dos territórios que não eram seus no começo da partida${x?` (${fmt(x)} nesta partida)`:''}.`,pr:()=>Math.max(0,own(S.player).length-(S.own0||0))},
+ {id:'tcinzas',t:'d',modo:'total',n:()=>'Quarta-feira de cinzas',d:()=>'Deixar todos os outros grupos armados sem nenhuma favela.',ok:()=>ARMED.filter(e=>e!==S.player&&S.E[e]).every(e=>own(e).length===0)},
+ {id:'tcristo',t:'l',modo:'total',n:()=>'Abraço do Cristo',d:()=>'Vencer o Domínio total nesta versão do mapa.',ok:()=>!!(S.fim&&S.fim.v&&S.modo==='total')},
+ {id:'tmaravilha',t:'l',modo:'total',geral:true,n:()=>'Cidade Maravilhosa',x:[4,4,4,4],d:()=>'Vencer o Domínio total em cada uma das 4 versões do mapa.',pr:()=>{const r=lsGet(CQK)||{};return VK.filter(v=>r.vitT&&r.vitT[v]).length}},
+ {id:'gema',t:'l',geral:true,n:()=>'Carioca da gema',x:[4,4,4,4],d:()=>'Vencer uma partida em cada uma das 4 versões do mapa.',pr:()=>{const r=lsGet(CQK)||{};return VK.filter(v=>r.vit&&r.vit[v]).length}}
+];
+function blocoNaRua(){const P=S.player,cid=cidade(),min=cid?1:(VER==='est'?8:3),tot=new Map(),meu=new Map(),cq=new Map();for(let i=0;i<N;i++){const k=cid?FV[i].z:FV[i].m;tot.set(k,(tot.get(k)||0)+1);if(S.dono[i]===P){meu.set(k,(meu.get(k)||0)+1);if(A().conq&&A().conq[i]!=null)cq.set(k,1)}}for(const[k,n]of tot)if(n>=min&&meu.get(k)===n&&cq.get(k))return true;return false}
+const cqX=(c,v)=>{if(c.xp)return v===VER&&S&&S.own0!=null?Math.max(1,Math.ceil((N-S.own0)*c.xp)):null;if(!c.x)return null;let x=c.x[VK.indexOf(v)];if(c.xmax&&v===VER){const m=c.xmax();if(m)x=Math.min(x,m)}return x};
+function cqReg(){const r=lsGet(CQK)||{};r.v=r.v||{};r.vit=r.vit||{};for(const v of VK)r.v[v]=r.v[v]||{};return r}
+function checaConquistas(){if(!S||!S.ach||ui.editor)return;const r=cqReg(),novas=[];
+ for(const c of CQ){if(c.modo==='total'&&S.modo!=='total')continue;if(c.so&&S.player!==c.so)continue;if(c.exc&&S.player===c.exc)continue;if(r.v[VER][c.id])continue;let ok=false;try{ok=c.ok?c.ok():c.pr()>=cqX(c,VER)}catch(e){ok=false}
+  if(ok){const reg={em:mesAno(S.t),ent:S.player,data:new Date().toISOString().slice(0,10)};if(c.geral){for(const k of VK)r.v[k][c.id]=r.v[k][c.id]||reg}else r.v[VER][c.id]=reg;novas.push(c)}}
+ if(novas.length){lsSet(CQK,r);for(const c of novas)log(`Conquista: ${c.n(VER)} (${TIERS[c.t].d}).`,S.player);toast(novas.length===1?`Conquista desbloqueada: ${novas[0].n(VER)} · ${TIERS[novas[0].t].n}`:`${novas.length} conquistas desbloqueadas: ${novas.map(c=>c.n(VER)).join(', ')}`)}}
+function iniNovos(){if(S.own0==null&&S.dono&&S.dono.length)S.own0=own(S.player).length;if(S.alvo==null){const st=stats();S.alvo=S.player==='pm'?0:Math.min(.75,Math.max(.55,Math.round((st.pop[S.player]/st.tot+.1)*100)/100))}
+ S.ach=S.ach||{paz:0,conq:{},tomadas:0,invest:0,treguas:0,azul:0,pontuais:0,defQG:0,golpes:0,perdidas:{},compradas:{},pmZonas:[],pmInterior:[]};S.le=S.le||[];S.inv=S.inv||{};S.mob=S.mob||{};S.comp=S.comp||{};S.gw=S.gw||{};S.bon=S.bon||{};
+ if(!S.rel){S.rel={};for(const a of ORDEM)for(const b of ORDEM)if(a<b)S.rel[relK(a,b)]=rel0(a,b)}
+ for(let i=0;i<N;i++)if(S.le[i]==null)S.le[i]=clamp(LEAL0[S.dono[i]]??60,0,100)}
+const PERFIS={com:{nome:'Comercial',desc:'+30% de renda'},comu:{nome:'Comunitário',desc:'apoio inicial alto, sobe sozinho e não gera revoltas'},bel:{nome:'Bélico',desc:'+0,25 de armamento e recrutamento 25% mais barato'},pol:{nome:'Político',desc:'influência inicial 40 e lobby 40% mais barato'}};
+const CORES_EU=['#13a8a8','#d4508a','#8a6a3a','#3a3a3a','#e0c21f','#5aa02c'];
+const DIFS={facil:{nome:'Fácil',renda:.8,agr:1.15},normal:{nome:'Normal',renda:1,agr:1},dificil:{nome:'Difícil',renda:1.25,agr:.9}};
+const TERMO='Combate Fluminense é uma simulação estratégica baseada em estudos públicos sobre a disputa territorial no Rio de Janeiro (GENI/UFF e Instituto Fogo Cruzado). O jogo não faz apologia, não exalta e não incentiva crimes, organizações criminosas ou seus integrantes. Os nomes dos grupos servem só para retratar uma realidade documentada. Eventos, números e resultados da partida são fictícios. Fora do jogo, cerca de 4 milhões de pessoas no Grande Rio vivem sob domínio ou influência de grupos armados.';
+const SAVE='dominio-rj-save-v1', EDK='dominio-rj-edicoes-v1';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=Math.random;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const RS=100000; // 1 unidade interna = R$ 100 mil
+const money=n=>{const v=n*RS,a=Math.abs(v),sg=v<0?'−':'';const f=(x,d)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:0});
+ if(a>=1e9)return sg+'R$ '+f(a/1e9,a>=1e10?1:2)+' bi';if(a>=1e6)return sg+'R$ '+f(a/1e6,a>=1e8?0:1)+' mi';if(a>=1e3)return sg+'R$ '+f(Math.round(a/1e3),0)+' mil';return sg+'R$ '+f(Math.round(a),0)};
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let ORDP=[],D=null,N=0,FV=[],ADJ=[],COR=[],PATH=[],BB=[],GRID=new Map(),CPX=[],BASE=null,BBS=null;
+let S=null;
+let UFB=null;let BBS_EST=null,RIOB=null,RIOR=[];const cidade=()=>VER.startsWith('rio');
+function pipR(rs,x,y){let ins=false;for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins}return ins}
+function noRio(x,y){return RIOB&&x>=RIOB[0]&&x<=RIOB[2]&&y>=RIOB[1]&&y<=RIOB[3]&&pipR(RIOR,x,y)}
+function aplicaBBS(){if(!BBS_EST)return;BBS=cidade()&&RIOB?RIOB:BBS_EST;const z=document.querySelector('[data-a=zfit]');if(z){z.textContent=cidade()?'Rio':'RJ';z.setAttribute('aria-label',cidade()?'Ver a cidade inteira':'Ver o estado inteiro')}}let EXPN=new Set();let RAW=null,ALLBY=new Map(),VER=(()=>{try{return localStorage.getItem('dominio-rj-versao')||'rio_r'}catch(e){return'rio_r'}})(),ESC=1;const U=x=>Math.max(1,Math.round(x*ESC));const pe=i=>FV[i].p*ESC;let EDIT={e:{},qg:{},j:{},nv:{},g:{}};let IDX=new Map(),BIDX=new Map(),DENS=.03;
+let db=null,dbOk=false;
+const ui={tela:'termo',aceito:false,sel:-1,modo:null,escolha:'cv',comPCC:(()=>{try{return localStorage.getItem('dominio-rj-pcc')!=='0'}catch(e){return true}})(),modoJogo:(()=>{try{return localStorage.getItem('dominio-rj-modo')==='"total"'?'total':'padrao'}catch(e){return 'padrao'}})(),dif:'normal',custom:{nome:'',cor:CORES_EU[0],perfil:'com',fav:-1},flash:new Map(),editor:false,revisar:false};
+
+/* ================= geometria ================= */
+function decode(ring){const pts=[];let x=ring[0],y=ring[1];pts.push([x,y]);for(let k=2;k<ring.length;k+=2){x+=ring[k];y+=ring[k+1];pts.push([x,y])}return pts}
+function prepData(d){RAW=d;ALLBY=new Map();for(const f of d.f)ALLBY.set(String(f.id),f);for(const g of d.grp||[])ALLBY.set(String(g.id),g);let pa=0,aa=0;for(const f of d.f)if(f.a>0){pa+=f.p;aa+=f.a}DENS=aa?pa/aa:.03;setVersao(VER)}
+const VERS_ORD=['rio','rio_r','est','est_r'];
+function setVersao(v){if(!RAW.vers[v])v='rio_r';VER=v;if(typeof ui!=='undefined'&&ui){ui.flash&&ui.flash.clear();ui.sel=-1;ui.modo=null;ui.atk=null;ui.juntar=null;ui.desenho=null}try{localStorage.setItem('dominio-rj-versao',v)}catch(e){}const X=RAW.vers[v];
+ const f=X.ids.map(id=>{const e=ALLBY.get(String(id));return e.mb?{...e,g:e.mb.flatMap(m=>ALLBY.get(String(m)).g)}:e});
+ const pos=new Map(X.ids.map((id,k)=>[String(id),k]));
+ D={meta:RAW.meta,f,adj:X.adj,cor:X.cor,qg:Object.fromEntries(Object.entries(X.qg).map(([e,id])=>[e,pos.get(String(id))])),esc:X.esc,ver:v};ESC=X.esc;
+ BIDX=new Map(f.map((x,k)=>[String(x.id),k]));aplicaBBS();buildWorld()}
+function infoVersao(v){const X=RAW.vers[v];const c={cv:0,tcp:0,ada:0,mil:0,neu:0};let via=0;for(const id of X.ids){const e=ALLBY.get(String(id));c[e.o in c?e.o:'neu']++;if((e.t||[]).includes('via'))via++}
+ const nc=X.cor.filter(x=>x[2]).length;return{n:X.ids.length,pop:X.pop,c,via,nc,esc:X.esc}}
+function ringsOf(g){const out=[];for(const r of g){const hole=r[0]===0&&r.length%2===1;out.push({hole,pts:decode(hole?r.slice(1):r)})}return out}
+function centroidOf(g){let A=0,cx=0,cy=0;const R=ringsOf(g);for(const{hole,pts}of R){if(hole)continue;let s=0,x=0,y=0;for(let k=0;k<pts.length;k++){const[a,b]=pts[k],[c,e]=pts[(k+1)%pts.length];const cr=a*e-c*b;s+=cr;x+=(a+c)*cr;y+=(b+e)*cr}if(Math.abs(s)<1e-6)continue;A+=s/2;cx+=x/6;cy+=y/6}if(Math.abs(A)<1e-6){const q=R[0].pts[0];return[q[0],q[1]]}return[Math.round(cx/A),Math.round(cy/A)]}
+function areaOf(g){let A=0;for(const{hole,pts}of ringsOf(g)){let s=0;for(let k=0;k<pts.length;k++){const[a,b]=pts[k],[c,e]=pts[(k+1)%pts.length];s+=a*e-c*b}A+=(hole?-1:1)*Math.abs(s)/2}return Math.max(1,Math.round(A))}
+const defPadrao=p=>Math.round(3+Math.sqrt(p)/12);
+function perto(c){let b=0,bd=1e18;for(let k=0;k<D.f.length;k++){const f=D.f[k];const dd=(f.c[0]-c[0])**2+(f.c[1]-c[1])**2;if(dd<bd){bd=dd;b=k}}return{z:D.f[b].z,m:D.f[b].m}}
+function membroSrc(id){id=String(id);const k=BIDX.get(id);if(k!=null){const f=D.f[k];const e=EDIT.e[id]||{};return{...f,id,g:EDIT.g[id]||f.g,p:e.p??f.p,i:e.i??f.i??3,t:e.t??f.t??[],d:e.d??f.d??defPadrao(f.p),o:e.o||f.o,n:e.n||f.n,x:e.x??f.x,bi:k}}
+ const nv=EDIT.nv[id];if(nv&&EDIT.g[id]){const g=EDIT.g[id];const a=areaOf(g),p=nv.p??Math.max(30,Math.round(a*DENS));const c=centroidOf(g);return{id,g,a,p,c,o:nv.o||'neu',n:nv.n||'Novo território',x:nv.x||'',i:nv.i??2,t:nv.t||[],d:nv.d??defPadrao(p),k:[],s:'m',...perto(c)}}return null}
+function buildWorld(){
+ for(const k of['e','qg','j','nv','g'])EDIT[k]=EDIT[k]||{};
+ const hidden=new Set();for(const j of Object.values(EDIT.j))for(const m of j.m)hidden.add(String(m));
+ const L=[],bmap=new Map();
+ for(let k=0;k<D.f.length;k++){const f=D.f[k],id=String(f.id);const e=EDIT.e[id]||{};if(e.del||hidden.has(id))continue;const s=membroSrc(id);const redraw=!!EDIT.g[id];bmap.set(k,L.length);L.push({...s,n0:f.n,c:redraw?centroidOf(s.g):f.c,a:redraw?areaOf(s.g):f.a,ed:!!(EDIT.e[id]||redraw),redraw,base:[k]})}
+ for(const[jid,j]of Object.entries(EDIT.j)){const mem=j.m.map(membroSrc).filter(Boolean);if(!mem.length)continue;
+  const p=mem.reduce((t,m)=>t+m.p,0)||1,big=mem.slice().sort((a,b)=>b.p-a.p)[0];const ow={};mem.forEach(m=>ow[m.o]=(ow[m.o]||0)+m.p);const o=Object.entries(ow).sort((a,b)=>b[1]-a[1])[0][0];
+  const cx=mem.reduce((t,m)=>t+m.c[0]*m.p,0)/p,cy=mem.reduce((t,m)=>t+m.c[1]*m.p,0)/p;const xs={};mem.forEach(m=>{if(m.x)xs[m.x]=(xs[m.x]||0)+1});const xx=Object.entries(xs).sort((a,b)=>b[1]-a[1])[0];
+  const idx=L.length;mem.forEach(m=>{if(m.bi!=null)bmap.set(m.bi,idx)});const g=EDIT.g[jid]||mem.flatMap(m=>m.g);
+  L.push({id:jid,n:j.n||big.n,n0:big.n,g,a:mem.reduce((t,m)=>t+(m.a||0),0),p:j.p??p,c:EDIT.g[jid]?centroidOf(g):[Math.round(cx),Math.round(cy)],o:j.o||o,s:'m',k:[...new Set(mem.flatMap(m=>m.k||[]))].slice(0,4),x:j.x??(xx?xx[0]:''),z:big.z,m:big.m,i:j.i??Math.max(...mem.map(m=>m.i||1)),t:j.t||[...new Set(mem.flatMap(m=>m.t||[]))],d:j.d??mem.reduce((t,m)=>t+(m.d||0),0),membros:j.m.map(String),ed:true,redraw:!!EDIT.g[jid],base:mem.filter(m=>m.bi!=null).map(m=>m.bi)})}
+ for(const nid of Object.keys(EDIT.nv)){if(hidden.has(nid))continue;const s=membroSrc(nid);if(!s)continue;L.push({...s,n0:s.n,ed:true,redraw:true,novo:true,base:[]})}
+ FV=L;N=L.length;PATH=[];BB=[];GRID=new Map();
+ for(let i=0;i<N;i++){const p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const{pts}of ringsOf(FV[i].g)){pts.forEach(([x,y],k)=>{k?p.lineTo(x,y):p.moveTo(x,y);if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y});p.closePath()}
+  PATH[i]=p;BB[i]=[x0,y0,x1,y1];for(let gx=Math.floor(x0/500);gx<=Math.floor(x1/500);gx++)for(let gy=Math.floor(y0/500);gy<=Math.floor(y1/500);gy++){const k=gx+':'+gy;if(!GRID.has(k))GRID.set(k,[]);GRID.get(k).push(i)}}
+ const A=Array.from({length:N},()=>new Set());
+ for(let i=0;i<N;i++)for(const b of FV[i].base)for(const nb of D.adj[b]){const w=bmap.get(nb);if(w!=null&&w!==i){A[i].add(w);A[w].add(i)}}
+ for(let i=0;i<N;i++)if(FV[i].redraw)for(const j of proximos(i)){A[i].add(j);A[j].add(i)}
+ for(let i=0;i<N;i++)if(!A[i].size){const near=[...Array(N).keys()].filter(j=>j!==i).sort((a,b)=>dist2(a,i)-dist2(b,i)).slice(0,2);near.forEach(j=>{A[i].add(j);A[j].add(i)})}
+ ADJ=A.map(x=>[...x]);
+ COR=[];for(const[a,b,nm]of D.cor){const x=bmap.get(a),y=bmap.get(b);if(x!=null&&y!=null&&x!==y)COR.push([x,y,nm])}
+ CORSET=new Map();for(const[x,y,nm]of COR){if(!nm)continue;if(!CORSET.has(nm))CORSET.set(nm,new Set());CORSET.get(nm).add(x).add(y)}
+ IDX=new Map(FV.map((f,i)=>[String(f.id),i]));for(const f of FV)if(f.membros)for(const m of f.membros)IDX.set(m,IDX.get(String(f.id)));
+ buildCpx();ORDP=[...Array(N).keys()].sort((a,b)=>FV[b].p-FV[a].p);
+}
+const dist2=(a,b)=>(FV[a].c[0]-FV[b].c[0])**2+(FV[a].c[1]-FV[b].c[1])**2;
+function amostra(i){const pts=ringsOf(FV[i].g).flatMap(r=>r.pts);const st=Math.max(1,Math.floor(pts.length/40));return pts.filter((_,k)=>k%st===0)}
+function proximos(i){const b=BB[i],R=350,out=[],cand=new Set();for(let gx=Math.floor((b[0]-R)/500);gx<=Math.floor((b[2]+R)/500);gx++)for(let gy=Math.floor((b[1]-R)/500);gy<=Math.floor((b[3]+R)/500);gy++)for(const j of GRID.get(gx+':'+gy)||[])if(j!==i)cand.add(j);
+ const pi=amostra(i);for(const j of cand){const pj=amostra(j);let ok=false;for(const[x,y]of pi){for(const[u,v]of pj)if((x-u)**2+(y-v)**2<R*R){ok=true;break}if(ok)break}if(ok)out.push(j)}return out}
+function qgIds(){const r={};for(const e of['cv','tcp','ada','mil'])r[e]=EDIT.qg[e]!=null?String(EDIT.qg[e]):String(D.f[D.qg[e]].id);return r}
+const TAGS={via:{n:'Via expressa',s:'colado a uma via expressa, por onde se escoa e se chega rápido',d:'+10% de renda e +10% de força nos ataques que saem daqui'},porto:{n:'Porto ou orla',s:'acesso por mar, baía ou praia',d:'+20% de renda'},fronteira:{n:'Fronteira',s:'divisa com área rival ou entrada de um complexo, onde o dono mantém contenção',d:'+10% de defesa'},morro:{n:'Morro estratégico',s:'ponto alto ou de acesso difícil, que vigia o entorno',d:'+25% de defesa'},centro:{n:'Centro econômico',s:'comércio forte em volta, que rende mais',d:'+30% de renda'}};
+const tem=(i,t)=>(FV[i].t||[]).includes(t);
+function rendaBase(i){const f=FV[i];let v=f.p*ESC/2000*(1+((f.i||3)-3)*.15);if(tem(i,'via'))v*=1.1;if(tem(i,'porto'))v*=1.2;if(tem(i,'centro'))v*=1.3;return v}
+function defTerreno(i){return 1+(tem(i,'morro')?.25:0)+(tem(i,'fronteira')?.1:0)}
+function prepBase(b){const simp=(pts,tol)=>{if(!tol||pts.length<4)return pts;const t2=tol*tol,o=[pts[0]];let[lx,ly]=pts[0];for(let k=1;k<pts.length-1;k++){const[x,y]=pts[k];if((x-lx)**2+(y-ly)**2>=t2){o.push(pts[k]);lx=x;ly=y}}o.push(pts[pts.length-1]);return o};
+ const poly=(list,close,tol)=>{const p=new Path2D();for(const rings of list)for(const r of (close?rings:[rings])){const pts=simp(decode(r),tol);if(close&&pts.length<4)continue;pts.forEach(([x,y],k)=>k?p.lineTo(x,y):p.moveTo(x,y));if(close)p.closePath()}return p};
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const m of b.mun)for(const r of m)for(const[x,y]of decode(r)){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+ let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;for(const m of b.uf)for(const r of m)for(const[x,y]of decode(r)){if(x<u0)u0=x;if(y<v0)v0=y;if(x>u1)u1=x;if(y>v1)v1=y}UFB=[u0,v0,u1,v1];
+ const vias=[null,[],[],[]];for(const v of b.vias)vias[v[0]].push(v.slice(1));
+ EXPN=new Set((b.exp||[]).map(x=>x.n));BASE={exp:(b.exp||[]).map(x=>{const pts=decode(x.g);const p=new Path2D();pts.forEach(([a,c],k)=>k?p.lineTo(a,c):p.moveTo(a,c));let L=0;const cum=[0];for(let k=1;k<pts.length;k++){L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(L)}return{n:x.n,p,pts,cum,L}}),uf:poly(b.uf,true),mun:poly(b.mun,true),agua:poly(b.agua,true),vias:vias.map(l=>l?poly(l,false):null),places:{mun:b.places.filter(p=>p.t==='mun'),dist:b.places.filter(p=>p.t==='dist'),loc:b.places.filter(p=>p.t==='loc')},geo:b.geo||[]};BBS_EST=[x0,y0,x1,y1];
+ const tiles=(lines,TS)=>{const m=new Map();const at=k=>{let p=m.get(k);if(!p){p=new Path2D();m.set(k,p)}return p};for(const pts of lines){let cur=null,ck=null;for(let i=0;i<pts.length;i++){const[x,y]=pts[i];const k=Math.floor(x/TS)+':'+Math.floor(y/TS);if(k!==ck){if(cur)cur.lineTo(x,y);cur=at(k);ck=k;if(i>0)cur.moveTo(pts[i-1][0],pts[i-1][1]),cur.lineTo(x,y);else cur.moveTo(x,y)}else cur.lineTo(x,y)}}return m};
+ const ringsOfB=(list,tol)=>{const o=[];for(const m of list)for(const r of m){const p=simp(decode(r),tol);if(p.length>1)o.push(p.concat([p[0]]))}return o};
+ const riB=(b.mn||[]).indexOf('Rio de Janeiro');
+ const tset=(tol,ts)=>({ts,mun:tiles(ringsOfB(b.mun,tol),ts),vias:vias.map(l=>l?tiles(l.map(r=>simp(decode(r),tol)),ts):null),rio:riB>=0?tiles(ringsOfB([b.mun[riB]],tol),ts):null});
+ const lod=(tol,ts)=>({uf:poly(b.uf,true,tol),mun:poly(b.mun,true,tol),agua:poly(b.agua,true,tol),vias:vias.map(l=>l?poly(l,false,tol):null),rio:riB>=0?poly([b.mun[riB]],true,tol):null,T:ts?tset(tol,ts):null});
+ const lazy=(k,f)=>{let v=null;Object.defineProperty(BASE,k,{get(){return v||(v=f())},configurable:true,enumerable:false})};
+ lazy('lo00',()=>lod(600,0));lazy('lo0',()=>lod(240,20000));lazy('lo1',()=>lod(110,10000));lazy('lo2',()=>lod(36,5000));lazy('T',()=>tset(0,3000));
+ const ri=(b.mn||[]).indexOf('Rio de Janeiro');
+ if(ri>=0){RIOR=b.mun[ri].map(r=>decode(r));let a=1e9,c=1e9,e=-1e9,f=-1e9;for(const r of RIOR)for(const[x,y]of r){if(x<a)a=x;if(y<c)c=y;if(x>e)e=x;if(y>f)f=y}RIOB=[a,c,e,f];BASE.rio=poly([b.mun[ri]],true);
+  const outros=b.mun.map((m,k)=>k===ri?null:m.map(r=>decode(r)));const dentroOutro=(x,y)=>outros.some(rs=>rs&&pipR(rs,x,y));
+  BASE.placesRio={mun:BASE.places.mun.filter(p=>noRio(...p.c)),dist:BASE.places.dist.filter(p=>noRio(...p.c)),loc:BASE.places.loc.filter(p=>noRio(...p.c))};
+  BASE.geoRio=BASE.geo.filter(g=>noRio(...g.c)||(g.c[0]>=a&&g.c[0]<=e&&g.c[1]>=c&&g.c[1]<=f&&!dentroOutro(...g.c)))}
+ aplicaBBS()}
+function buildCpx(){
+ const m=new Map();
+ for(let i=0;i<N;i++){const x=cpx(i);if(!x)continue;if(!m.has(x))m.set(x,{n:x,sx:0,sy:0,w:0,c:0});const o=m.get(x);o.sx+=FV[i].c[0]*FV[i].p;o.sy+=FV[i].c[1]*FV[i].p;o.w+=FV[i].p;o.c++}
+ CPX=[...m.values()].filter(o=>o.c>=2).map(o=>({n:o.n,x:o.sx/o.w,y:o.sy/o.w,w:o.w})).sort((a,b)=>b.w-a.w);
+}
+const nome=i=>FV[i].n;
+const cpx=i=>FV[i].x;
+const dono0=i=>FV[i].o;
+
+/* ================= estado ================= */
+const own=e=>{const r=[];for(let i=0;i<N;i++)if(S.dono[i]===e)r.push(i);return r};
+const isPlayer=e=>S&&S.player===e;
+const entNome=e=>e==='eu'&&S&&S.E.eu?S.E.eu.nome:ENT[e].nome;
+const entSigla=e=>e==='eu'&&S&&S.E.eu?S.E.eu.sigla:ENT[e].sigla;
+const entCor=e=>e==='neu'?col('--neu'):(e==='eu'&&S&&S.E.eu?S.E.eu.cor:ENT[e].cor);
+function stats(){const fav={},pop={};let tot=0;for(const e of [...ORDEM,'neu']){fav[e]=0;pop[e]=0}for(let i=0;i<N;i++){const o=S.dono[i];fav[o]++;pop[o]+=FV[i].p;tot+=FV[i].p}return{fav,pop,tot}}
+function acoesMax(e){return (S&&e===S.player?5:4)+Math.min(3,Math.floor(own(e).length/60))}
+const TOTAL=()=>!!(S&&S.modo==='total');
+function armadoN(){let k=0;for(let i=0;i<N;i++)if(ARMED.includes(S.dono[i]))k++;return k}
+const jaAtacou=(e,i)=>!!(S&&S.atq&&S.atq[e+'|'+i]===S.t);
+function marcaAtq(e,i){if(!S.atq)S.atq={};S.atq[e+'|'+i]=S.t}
+const SOMK='dominio-rj-som';function prefSom(){const p=lsGet(SOMK)||{};return{som:p.som!==false,susp:p.susp!==false}}
+function pacto(a,b){if(!S.E[a]||!S.E[b])return false;return S.E[a].aliados.includes(b)||(S.E[a].treg[b]||0)>0}
+
+function novoJogo(player,dif,custom){
+ const E={};
+ const semPCC=player!=='pcc'&&ui.comPCC===false;
+ for(const e of ORDEM){if(e==='eu'&&!custom)continue;if(e==='pcc'&&semPCC)continue;const T=ENT[e];E[e]={caixa:T.caixa,armas:T.armas,inf:T.inf,qg:-1,qgCd:0,vivo:true,aliados:[],treg:{},aprov:e==='pm'?52:0,pool:e==='pm'?520:0,bopeCd:0,lav:0,acerto:0,ret:0,viol:0,nome:T.nome,sigla:T.sigla,cor:T.cor,perfil:null}}
+ E.tcp.aliados=['ada'];E.ada.aliados=['tcp'];
+ S={v:1,ver:VER,esc:ESC,t:0,semPCC,modo:ui.modoJogo==='total'?'total':'padrao',player,dif:'normal',dono:[],ef:[],ap:[],pr:[],dp:[],tm:[],E,clima:10,acoes:4,log:[],resumo:[],fim:null,rev:{},chuva:null,carnaval:false,cpi:0,id:Date.now()};
+ for(let i=0;i<N;i++){const o=dono0(i);const p=FV[i].p;S.dono[i]=o in ENT?o:'neu';
+  const dd=FV[i].d??defPadrao(p);S.ef[i]=S.dono[i]==='neu'?Math.max(1,Math.round(dd*.45*ESC)):Math.max(1,Math.round(dd*ESC));
+  S.ap[i]=S.dono[i]==='neu'?50:ENT[S.dono[i]].apoio+Math.round((rnd()-.5)*10);S.pr[i]=8;S.dp[i]=0;S.tm[i]=8}
+ iniNovos();for(let i=0;i<N;i++)S.le[i]=clamp((LEAL0[S.dono[i]]??60)+Math.round((rnd()-.5)*12),0,100);
+ for(const e of ['cv','tcp','ada','mil']){let q=IDX.get(qgIds()[e]);if(q==null||q<0||S.dono[q]!==e){const o=own(e).sort((a,b)=>FV[b].p-FV[a].p);q=o.length?o[0]:-1}E[e].qg=q}
+ {const tb=IDX.get('R547');if(tb!=null&&tb>=0){const prev=S.dono[tb];if(prev!=='neu'&&E[prev]&&E[prev].qg===tb)E[prev].qg=-1;S.dono[tb]='pm';S.ef[tb]=U(10);S.ap[tb]=60;S.le[tb]=80;S.tm[tb]=8}}
+ if(custom){const c=custom,i=c.fav;Object.assign(E.eu,{nome:c.nome,sigla:c.nome.slice(0,3).toUpperCase(),cor:c.cor,perfil:c.perfil});
+  if(c.perfil==='bel')E.eu.armas+=.25;if(c.perfil==='pol')E.eu.inf=40;
+  const prev=S.dono[i];S.dono[i]='eu';S.ef[i]=U(7);S.le[i]=85;S.ap[i]=c.perfil==='comu'?78:62;E.eu.qg=i;
+  if(prev!=='neu'&&E[prev]&&E[prev].qg===i)E[prev].qg=-1}
+ S.own0=own(player).length;
+ log(`Início em ${MESES[0]} de ${ANO0}. Você comanda ${entNome(player)}.`,player);
+ iniciarMes(true);
+}
+
+/* ================= combate ================= */
+function unitAtk(e){const E=S.E[e];return ENT[e].atk*E.armas}
+function unitDef(i){const o=S.dono[i];if(o==='neu')return 1.05*defTerreno(i);const E=S.E[o];let d=E.armas*ENT[o].def*1.15*(.8+S.ap[i]/250)*defTerreno(i);if(E.qg===i)d*=2.5;if(S.dp[i]>0)d*=.75;if(o==='tcp'&&E.ret>0)d*=1.2;return d*fatorDef(i)}
+function luta(a,d,sa,sd){const p=sa/(sa+sd);while(a>0&&d>0){if(rnd()<p)d--;else a--}return[a,d]}
+function fontes(e,i){return ADJ[i].filter(j=>S.dono[j]===e&&S.dp[j]===0&&S.ef[j]>1)}
+function sobra(e,i){return fontes(e,i).reduce((s,j)=>s+S.ef[j]-1,0)}
+function bonusAliado(e,i,n){const al=S.E[e].aliados;if(!al.length)return 1;let sp=0;for(const j of ADJ[i])if(al.includes(S.dono[j])&&S.dp[j]===0)sp+=Math.max(0,S.ef[j]-1);if(!sp)return 1;const coord=e==='tcp'||al.includes('tcp');return 1+Math.min(coord?.5:.2,(coord?.25:.1)*sp/Math.max(1,n))}
+function pmUnits(){const P=S.E.pm;return Math.min(U(25),Math.floor(P.pool*.08))}
+function viaBonus(e,i){return fontes(e,i).some(j=>tem(j,'via'))?1.1:1}
+function chance(e,i,n,joint,opt={}){let w=0;const R=300;const sd=unitDef(i);let sa=unitAtk(e)*(opt.src!=null?(dist2(opt.src,i)>2.25e8?.9:1)*fatorAtk([opt.src]):bonusAliado(e,i,n)*viaBonus(e,i)*fatorAtk(fontes(e,i))),a=n;if(joint){const m=Math.min(pmUnits(),pmCap(i));sa=(n*sa+m*unitAtk('pm')*pmFor(i))/(n+m);a=n+m}if(opt.parc){const m=opt.parc.m;sa=(n*sa+m*unitAtk(opt.parc.e)*fatorAtk(fontes(opt.parc.e,i)))/(n+m);a=n+m}for(let k=0;k<R;k++)if(luta(a,S.ef[i],sa,sd)[1]===0)w++;return w/R}
+function tirar(e,i,n){let r=n;const fs=fontes(e,i).sort((a,b)=>S.ef[b]-S.ef[a]);const tot=fs.reduce((s,j)=>s+S.ef[j]-1,0);for(const j of fs){if(r<=0)break;const t=Math.min(S.ef[j]-1,Math.ceil(n*(S.ef[j]-1)/tot),r);S.ef[j]-=t;r-=t}}
+function atacar(e,i,n,opt={}){
+ const prev=S.dono[i],T=ENT[e],eraQG=prev!=='neu'&&S.E[prev]&&S.E[prev].qg===i;
+ const fsrc=opt.src!=null?[opt.src]:fontes(e,i);
+ if(opt.src!=null){n=Math.min(n,S.ef[opt.src]-1);if(n<1)return null;S.ef[opt.src]-=n;S.mob[opt.src]=2}
+ else{n=Math.min(n,sobra(e,i));if(n<1)return null;tirar(e,i,n)}
+ let sa=unitAtk(e)*(opt.src!=null?(dist2(opt.src,i)>2.25e8?.9:1):bonusAliado(e,i,n)*viaBonus(e,i))*fatorAtk(fsrc),a=n,m=0,mp=0;
+ if(opt.joint){m=Math.min(pmUnits(),pmCap(i));sa=(n*sa+m*unitAtk('pm')*pmFor(i))/(n+m);a=n+m}
+ if(opt.parc){const pf=fontes(opt.parc.e,i);mp=Math.min(opt.parc.m,sobra(opt.parc.e,i));if(mp>0){const sp=unitAtk(opt.parc.e)*fatorAtk(pf);tirar(opt.parc.e,i,mp);sa=(n*sa+mp*sp)/(n+mp);a=n+mp}}
+ const d0=S.ef[i];marcaAtq(e,i);const[ar,dr]=luta(a,d0,sa,unitDef(i));
+ if(m){const lostPm=Math.round(m*(1-ar/a));S.E.pm.pool=Math.max(0,S.E.pm.pool-lostPm)}
+ const surv=(m||mp)?Math.round(ar*n/a):ar;
+ if(mp){const volta=Math.round(ar*mp/a);const pv=ADJ[i].filter(j=>S.dono[j]===opt.parc.e).sort((x,y)=>S.ef[y]-S.ef[x]);if(pv.length)S.ef[pv[0]]+=volta}
+ const ok=dr===0;
+ if(S.ach){if(e===S.player&&ok){A().tomadas++;A().conq[i]=S.t;if(eraQG)A().qgTomado=true;if(opt.src!=null&&dist2(opt.src,i)>2.25e8)A().mobLonge=true;if(opt.parc)A().pontuais++;if(A().perdidas[i]!=null&&S.t-A().perdidas[i]<=2)A().retomada=true;if(S.comp[i]&&S.comp[i].by===e)A().compradas[i]=S.t}
+  if(prev===S.player){A().ultAtk=S.t;if(ok){A().perdidas[i]=S.t;if(eraQG)A().perdeuQG=true}else if(S.E[prev]&&S.E[prev].qg===i)A().defQG++}}
+ if(prev!=='neu'){relMuda(e,prev,-2);if(prev!=='pm')S.gw[(ok?e:prev)+'>'+(ok?prev:e)]=(S.gw[(ok?e:prev)+'>'+(ok?prev:e)]||0)+(ok?1:.6)}
+ bump(i,(ok?30:20)*T.press);
+ if(prev==='tcp'&&eraQG)retaliacao();
+ if(ok){
+  S.dono[i]=e;S.ef[i]=Math.max(1,surv);S.le[i]=S.comp[i]&&S.comp[i].by===e?25:45;delete S.inv[i];delete S.mob[i];delete S.comp[i];if(prev!=='neu')relMuda(e,prev,-3);if(mp)relMuda(e,opt.parc.e,10);S.ap[i]=T.capAp+(e==='eu'&&S.E.eu.perfil==='comu'?15:0);S.dp[i]=2;S.tm[i]=0;
+  flash(i);
+  const via=opt.joint?' em operação conjunta com a PM':mp?` em aliança pontual com ${entSigla(opt.parc.e)}`:opt.src!=null?` mobilizando efetivo de ${nome(opt.src)}`:'';
+  if(eraQG)perdeQG(prev,e,i);
+  log(`${entNome(e)} tomou ${nome(i)}${prev!=='neu'?' de '+entNome(prev):''}${via}.`,e);
+  if(prev!=='neu'&&prev!=='pm'&&own(prev).length===0&&prev!=='pcc')elimina(prev);
+ }else{S.ef[i]=dr;flash(i);log(`${entNome(e)} atacou ${nome(i)} e foi repelido (${prev==='neu'?'grupo local':entSigla(prev)} manteve ${dr}).`,e)}
+ return{ok,ar:surv,dr,prev};
+}
+function bump(i,v){S.pr[i]=clamp(S.pr[i]+v,0,100);for(const j of ADJ[i])S.pr[j]=clamp(S.pr[j]+v/3,0,100)}
+function perdeQG(e,por,i){const E=S.E[e];if(!E)return;E.qg=-1;E.qgCd=3;E.caixa*=.7;E.armas=Math.max(.6,E.armas-.1);for(const j of ADJ[i])if(S.dono[j]===e)S.dp[j]=Math.max(S.dp[j],1);log(`${entNome(e)} perdeu o QG para ${entNome(por)}: caixa e armamento caem.`,e)}
+function elimina(e){S.E[e].vivo=false;log(`${entNome(e)} ficou sem nenhuma favela.`,e);for(const k in S.E){const o=S.E[k];o.aliados=o.aliados.filter(x=>x!==e);delete o.treg[e]}}
+function retaliacao(){const E=S.E.tcp;if(!E||!E.vivo||E.ret>0)return;E.ret=3;for(let i=0;i<N;i++){S.pr[i]=clamp(S.pr[i]+8,0,100);if(S.dono[i]!=='neu')S.ap[i]=clamp(S.ap[i]-4,0,100)}S.clima=clamp(S.clima+15,-100,100);log('Retaliação do TCP após ataque ao Complexo de Israel: a pressão sobe na cidade inteira e o clima político endurece.','tcp')}
+function flash(i){ui.flash.set(i,performance.now())}
+
+/* ================= ações gerais ================= */
+const custoRec=(e,i)=>{let c=2;if(i!=null&&S.E[e].qg===i)c=1.4;if(e==='eu'&&S.E.eu.perfil==='bel')c*=.75;return c};
+function recrutar(e,i,k){const c=Math.ceil(custoRec(e,i)*k);if(S.E[e].caixa<c)return false;S.E[e].caixa-=c;S.ef[i]+=k;return true}
+const custoSocial=i=>Math.round(12+pe(i)/1500);
+function social(e,i){const c=custoSocial(i)*(e==='pm'?.8:1);if(S.E[e].caixa<c||S.ap[i]>=100)return false;S.E[e].caixa-=c;S.ap[i]=clamp(S.ap[i]+15+(e==='eu'&&S.E.eu.perfil==='comu'?5:0),0,100);return true}
+const custoLobby=e=>Math.round((40+S.E[e].inf*2)*ENT[e].lobby*(e==='eu'&&S.E.eu.perfil==='pol'?.6:1));
+function lobby(e){const c=custoLobby(e);if(S.E[e].caixa<c||S.E[e].inf>=100)return false;S.E[e].caixa-=c;S.E[e].inf=clamp(S.E[e].inf+5,0,100);return true}
+const custoArmas=e=>Math.round(90*S.E[e].armas);
+function armar(e){const c=custoArmas(e);if(S.E[e].caixa<c||S.E[e].armas>=2.6)return false;S.E[e].caixa-=c;S.E[e].armas=+(S.E[e].armas+.05).toFixed(3);return true}
+function fronteira(e){return own(e).filter(i=>ADJ[i].some(j=>S.dono[j]!==e&&!pacto(e,S.dono[j])))}
+function ameaca(i,e){let m=0;for(const j of ADJ[i]){const o=S.dono[j];if(o===e||o==='neu'||pacto(e,o))continue;m=Math.max(m,(S.ef[j]-1)*(o==='pm'?1.5:S.E[o].armas))}return m}
+function reforcarFronteira(e,budget){const fr=fronteira(e);if(!fr.length)return 0;let units=Math.floor(Math.min(budget,S.E[e].caixa)/custoRec(e));if(units<1)return 0;S.E[e].caixa-=Math.ceil(units*custoRec(e));const w=fr.map(i=>Math.max(1,ameaca(i,e)/(S.E[e].armas)-S.ef[i]+3));const tw=w.reduce((a,b)=>a+b,0);let left=units;fr.forEach((i,k)=>{const u=Math.min(left,Math.round(units*w[k]/tw));S.ef[i]+=u;left-=u});if(left>0)S.ef[fr[0]]+=left;return units}
+function reorganizar(e,dry){const fr=new Set(fronteira(e));const dist={};const q=[];fr.forEach(i=>{dist[i]=0;q.push(i)});while(q.length){const i=q.shift();for(const j of ADJ[i])if(S.dono[j]===e&&dist[j]==null){dist[j]=dist[i]+1;q.push(j)}}let moved=0;for(const i of own(e)){if(!dist[i]||S.ef[i]<=2||S.E[e].qg===i)continue;const j=ADJ[i].find(k=>S.dono[k]===e&&dist[k]===dist[i]-1);if(j==null)continue;const n=S.ef[i]-2;if(!dry){S.ef[i]-=n;S.ef[j]+=n}moved+=n}return moved}
+function socialGeral(e){let gasto=0;for(const i of own(e)){if(S.ap[i]>=50)continue;const c=Math.round(custoSocial(i)*.6);if(S.E[e].caixa<c)continue;S.E[e].caixa-=c;gasto+=c;S.ap[i]=clamp(S.ap[i]+8,0,100)}return gasto}
+function previaSocial(e){let g=0,k=0,falta=0,cx=S.E[e].caixa;for(const i of own(e)){if(S.ap[i]>=50)continue;const c=Math.round(custoSocial(i)*.6);if(cx<c){falta++;continue}cx-=c;g+=c;k++}return{g,k,falta}}
+function fundarQG(e,i){if(S.E[e].caixa<150)return false;S.E[e].caixa-=150;S.E[e].qg=i;S.ef[i]+=U(3);log(`${entNome(e)} fundou QG em ${nome(i)}.`,e);return true}
+
+/* ---- PM ---- */
+const custoOp=n=>Math.round(25+n*.6);
+function operacao(i,n,ocupar){const P=S.E.pm,o=S.dono[i];const c=ocupar?custoOcup(i):custoOp(n);if(P.caixa<c||n>P.pool||n<1)return null;if(ocupar&&P.inf<25)return null;P.caixa-=c;P.pool-=n;marcaAtq('pm',i);
+ const d0=S.ef[i];const ua=unitAtk('pm')*pmFor(i);let[a,d]=ocupar?luta(n,d0,ua,unitDef(i)):(()=>{let a=n,d=d0;const p=ua/(ua+unitDef(i));let r=Math.ceil(n*1.2);while(a>0&&d>0&&r-->0){if(rnd()<p)d--;else a--}return[a,d]})();
+ const mortos=(d0-d)+(n-a);P.viol+=mortos;if(S.ach){if(o===S.player)A().ultAtk=S.t;if(S.player==='pm'&&d===0){if(ocupar){A().conq[i]=S.t;if((n-a)/n<.1)A().ocupManha=true}if(regiao(i)==='cap'){if(!A().pmZonas.includes(FV[i].z))A().pmZonas.push(FV[i].z)}else if(regiao(i)==='int'&&!A().pmInterior.includes(FV[i].m))A().pmInterior.push(FV[i].m)}}bump(i,35);S.ap[i]=clamp(S.ap[i]-10,0,100);
+ if(o!=='neu'&&S.E[o])S.E[o].armas=Math.max(.6,S.E[o].armas-.02*(d0-d)/Math.max(1,d0));
+ let txt;
+ if(d===0){if(ocupar){S.dono[i]='pm';S.ef[i]=Math.max(1,a);S.ap[i]=45;S.dp[i]=1;S.tm[i]=0;delete S.inv[i];delete S.mob[i];delete S.comp[i];P.aprov=clamp(P.aprov+3,0,100);txt=`PM ocupou ${nome(i)}.`;if(o!=='neu'&&S.E[o]&&S.E[o].qg===i)perdeQG(o,'pm',i);if(o!=='neu'&&o!=='pcc'&&own(o).length===0)elimina(o)}
+  else{S.dono[i]='neu';S.ef[i]=1;txt=`Operação da PM em ${nome(i)} desarticulou ${entSigla(o)} no local.`;if(o!=='neu'&&S.E[o]&&S.E[o].qg===i)perdeQG(o,'pm',i);if(o!=='neu'&&o!=='pcc'&&own(o).length===0)elimina(o)}
+  P.pool+=ocupar?0:a}
+ else{S.ef[i]=d;P.pool+=a;txt=`Operação da PM em ${nome(i)}: ${d0-d} baixas para ${entSigla(o)}, ${n-a} para a PM.`}
+ P.aprov=clamp(P.aprov+((d0-d)>(n-a)?1:-2),0,100);
+ const mE=mortos/Math.max(1,ESC);if(mE>14){const pen=Math.min(6,(mE-14)*.25);P.aprov=clamp(P.aprov-pen,0,100);txt+=' Grupos de direitos humanos criticam a letalidade.'}
+ if(o==='tcp'&&S.E.tcp&&S.E.tcp.qg===i)retaliacao();
+ flash(i);log(txt,'pm');return{ok:d===0,a,d}}
+const custoOcup=i=>Math.round(110+pe(i)/400);
+const valorArrego=i=>Math.round(25+pe(i)/250);
+const custoBope=i=>Math.round(90+pe(i)/500);
+function bope(i){const P=S.E.pm,o=S.dono[i];const c=custoBope(i);if(P.caixa<c||(P.bopeCd||0)>0||o==='pm'||o==='neu')return null;P.caixa-=c;marcaAtq('pm',i);
+ const d0=S.ef[i],g=Math.max(1,Math.min(P.pool,U(10))),perdas=Math.min(g-1,Math.floor(rnd()*3));P.pool=Math.max(0,P.pool-g);const eraQG=S.E[o]&&S.E[o].qg===i;
+ if(S.ach&&S.player==='pm'){A().conq[i]=S.t;if(regiao(i)==='cap'){if(!A().pmZonas.includes(FV[i].z))A().pmZonas.push(FV[i].z)}else if(regiao(i)==='int'&&!A().pmInterior.includes(FV[i].m))A().pmInterior.push(FV[i].m)}
+ if(S.ach&&o===S.player){A().ultAtk=S.t;A().perdidas[i]=S.t;if(eraQG)A().perdeuQG=true}
+ bump(i,25);if(S.E[o])S.E[o].armas=Math.max(.6,S.E[o].armas-.02);
+ S.dono[i]='pm';S.ef[i]=Math.max(1,g-perdas);S.ap[i]=45;S.dp[i]=1;S.tm[i]=0;S.le[i]=80;delete S.inv[i];delete S.mob[i];delete S.comp[i];P.aprov=clamp(P.aprov+2,0,100);P.bopeCd=4;
+ if(o==='tcp'&&eraQG)retaliacao();if(eraQG)perdeQG(o,'pm',i);if(o!=='pcc'&&S.E[o]&&own(o).length===0)elimina(o);
+ flash(i);log(`O BOPE ocupou ${nome(i)}, antes sob domínio de ${entNome(o)}.`,'pm');return{ok:true,a:S.ef[i],d:0,perdas,d0}}
+function arrecPM(){let a=0;for(let i=0;i<N;i++)if(S.dono[i]==='pm'&&S.dp[i]===0)a+=rendaBase(i)*.5;return a}
+function arrego(i){const P=S.E.pm,o=S.dono[i];const g=valorArrego(i);P.caixa+=g;P.aprov=clamp(P.aprov-5,0,100);if(S.E[o])S.E[o].acerto=Math.max(S.E[o].acerto,2);log(`Arrego em ${nome(i)}: +${money(g)} para a PM, aprovação em queda.`,'pm');return g}
+function inteligencia(i){const P=S.E.pm;if(P.caixa<40)return false;P.caixa-=40;const z=FV[i].z;for(let k=0;k<N;k++)if(FV[k].z===z)S.rev[k]=4;return true}
+
+/* ---- especiais ---- */
+const custoAcerto=()=>Math.round(clamp(140-S.clima*.8,50,240));
+function acerto(){const E=S.E.cv;const c=custoAcerto();if(E.caixa<c)return false;E.caixa-=c;E.acerto=3;for(const i of own('cv'))S.pr[i]=clamp(S.pr[i]-10,0,100);log('CV fez acerto: menos operações nas suas favelas pelos próximos 3 meses.','cv');return true}
+function lavagem(){const E=S.E.pcc;if(E.lav>0||E.caixa<100)return false;const v=Math.round(E.caixa*.3);E.caixa-=v;E.lav=v;return v}
+function chanceNeg(i){const E=S.E.pcc,o=S.dono[i];return clamp(.3+E.inf/220+(o==='neu'?.3:0)-S.ef[i]/45-(o==='neu'?0:S.ap[i]/300)+(S.dp[i]>0?.15:0),.05,.95)}
+const custoNeg=i=>Math.round(120+pe(i)/80);
+function negociar(i){const E=S.E.pcc,o=S.dono[i];const c=custoNeg(i);if(E.caixa<c||E.inf<6)return null;if(o!=='neu'&&E.qg===i)return null;E.caixa-=c;E.inf-=6;
+ if(rnd()<chanceNeg(i)){const prevQG=o!=='neu'&&S.E[o]&&S.E[o].qg===i;S.dono[i]='pcc';if(S.player==='pcc'&&S.ach){A().conq[i]=S.t;A().tomadas++;if(prevQG)A().qgTomado=true}S.ef[i]=Math.max(3,Math.round(S.ef[i]*.6));S.ap[i]=45;S.dp[i]=1;S.tm[i]=0;if(E.qg<0)E.qg=i;flash(i);if(prevQG)perdeQG(o,'pcc',i);log(`PCC assumiu ${nome(i)} por negociação.`,'pcc');if(o!=='neu'&&o!=='pcc'&&own(o).length===0)elimina(o);E.vivo=true;return true}
+ E.caixa+=Math.round(c*.5);E.inf=Math.max(0,E.inf-3);log(`Negociação do PCC em ${nome(i)} fracassou.`,'pcc');return false}
+
+/* ---- diplomacia ---- */
+function proposta(de,para,tipo){const A=S.E[de],B=S.E[para];const custo=tipo==='alianca'?(de==='tcp'?8:15):8;if(A.inf<custo)return'sem-inf';A.inf-=custo;
+ const st=stats();const forca=e=>st.pop[e]+S.E[e].caixa*20;const rv=rel(de,para);if(tipo==='alianca'&&rv<30){log(`${entNome(para)} recusou a aliança: a relação com ${entNome(de)} (${rv}) ainda não permite.`,de);return'nao'}let p=(tipo==='tregua'?.35:.2)+rv/250;p+=A.inf/250;p+=(forca(de)>forca(para)?.15:-.05);if(para==='tcp'&&tipo==='alianca')p+=.15;if(para==='mil'&&de==='cv'||para==='cv'&&de==='mil')p-=.2;
+ const comum=ARMED.some(x=>x!==de&&x!==para&&S.E[x]&&S.E[x].vivo&&own(x).length>own(de).length&&own(x).length>own(para).length);if(comum)p+=.15;
+ if(rnd()<clamp(p,.05,.9)){relMuda(de,para,tipo==='tregua'?15:10);if(S.ach&&(de===S.player||para===S.player)){if(tipo==='tregua')S.ach.treguas++;else if(rel0(de,para)<=-40)S.ach.flaflu=true}if(tipo==='tregua'){A.treg[para]=6;B.treg[de]=6}else{if(!A.aliados.includes(para))A.aliados.push(para);if(!B.aliados.includes(de))B.aliados.push(de)}log(`${entNome(para)} aceitou ${tipo==='tregua'?'trégua de 6 meses':'aliança'} com ${entNome(de)}.`,de);return'ok'}
+ log(`${entNome(para)} recusou a proposta de ${entNome(de)}.`,de);return'nao'}
+function romper(de,para){const A=S.E[de],B=S.E[para];A.aliados=A.aliados.filter(x=>x!==para);B.aliados=B.aliados.filter(x=>x!==de);delete A.treg[para];delete B.treg[de];A.inf=Math.max(0,A.inf-10);relMuda(de,para,-25);log(`${entNome(de)} rompeu com ${entNome(para)}.`,de)}
+
+/* ================= ciclo mensal ================= */
+function renda(e){const E=S.E[e],T=ENT[e];if(!E||!E.vivo&&e!=='pcc')return 0;let r=0;
+ if(e==='pm'){r=180+S.clima*.6+E.aprov*.9+E.inf*.6+arrecPM();return Math.round(Math.max(60,r))}
+ for(let i=0;i<N;i++){if(S.dono[i]!==e||S.dp[i]>0)continue;let v=rendaBase(i)*(1+.12*inv(i).a);if(S.ap[i]<30)v*=.5;if(E.qg===i)v*=1.5;if(S.chuva&&FV[i].z===S.chuva)v*=.5;r+=v}
+ r*=T.renda;if(e==='eu'&&E.perfil==='com')r*=1.3;if(e==='pcc')r+=70;
+ if(e!==S.player)r*=DIFS[S.dif].renda;return Math.round(r)}
+function custos(e){const E=S.E[e];if(e==='pm'){let c=E.pool*.08;for(let i=0;i<N;i++)if(S.dono[i]==='pm')c+=6+pe(i)/4000;return Math.round(c)}let ef=0;for(let i=0;i<N;i++)if(S.dono[i]===e)ef+=S.ef[i];return Math.round(ef*.05)}
+function iniciarMes(primeiro){
+ for(const e in S.E){const E=S.E[e];if(!E.vivo&&e!=='pcc'&&e!=='pm')continue;
+  const r=renda(e),c=custos(e);E.caixa+=r-c;E.ultRenda=r;E.ultCusto=c;
+  if(e==='pcc'&&E.lav>0){const ret=Math.round(E.lav*(1.22+E.inf/500));if(rnd()<.1){E.caixa+=Math.round(E.lav*.5);E.inf=Math.max(0,E.inf-8);log('Investigação sobre lavagem atinge o PCC: metade do valor perdido.','pcc')}else E.caixa+=ret;E.lav=0}
+  if(E.caixa<0){for(const i of own(e))S.ef[i]=Math.max(1,Math.floor(S.ef[i]*.93));if(e==='pm')E.pool=Math.floor(E.pool*.93);E.caixa=0}
+  if(!primeiro){E.armas=Math.max(.6,+(E.armas*.996).toFixed(3));{const base=(e==='eu'?(E.perfil==='pol'?40:12):ENT[e].inf)*(e==='mil'&&S.t<18?.6:.85);E.inf=clamp(E.inf+(base-E.inf)*.06-.3,0,100)}
+   E.atkMes=0;if(E.qgCd>0)E.qgCd--;if(E.acerto>0)E.acerto--;if(E.ret>0)E.ret--;for(const k in E.treg){E.treg[k]--;if(E.treg[k]<=0)delete E.treg[k]}
+   if(e==='pm'){E.aprov=clamp(E.aprov+(50-E.aprov)*.05,0,100);E.viol=Math.max(0,E.viol*.5);if(E.bopeCd>0)E.bopeCd--}}
+ }
+ if(!primeiro){
+  iniNovos();{const PE=S.E[S.player];if(PE)A().azul=(PE.ultRenda||0)>(PE.ultCusto||0)?A().azul+1:0;A().paz=(A().ultAtk!=null&&A().ultAtk>=S.t-1)||own(S.player).length<PAZMIN[VK.indexOf(VER)]?0:(A().paz||0)+1;for(const k in A().compradas){if(S.dono[k]!==S.player){delete A().compradas[k];continue}if(S.t-A().compradas[k]>=6)A().camisa=true}}
+  for(const k in S.mob){S.mob[k]--;if(S.mob[k]<=0)delete S.mob[k]}for(const k in S.gw){S.gw[k]*=.85;if(S.gw[k]<.05)delete S.gw[k]}for(const k in S.rel){const[a,b]=k.split('|');if(S.E[a]&&S.E[b]&&pacto(a,b))S.rel[k]=clamp(S.rel[k]+1.5,-100,100);else S.rel[k]+=(rel0(a,b)-S.rel[k])*.06}
+  for(let i=0;i<N;i++){const o=S.dono[i];if(o!=='neu'&&o!=='pm'&&S.E[o]){const vv=inv(i);if(vv.a)S.pr[i]=clamp(S.pr[i]+1.5*vv.a,0,100);
+    S.le[i]=clamp(leal(i)+((LEAL0[o]??60)-leal(i))*.08+(S.ap[i]>=50?.5:S.ap[i]<25?-1.5:0)-(S.dp[i]>0?2:0),0,100);
+    if(S.le[i]<30&&S.E[o].qg!==i&&own(o).length>1&&rnd()<(30-S.le[i])/120){const by=S.comp[i]&&S.comp[i].t>=S.t-12?S.comp[i].by:null;
+     if(o===S.player&&S.ach)A().golpes++;
+     if(by&&S.E[by]&&S.E[by].vivo&&by!==o){if(by===S.player&&S.ach)A().conq[i]=S.t;S.dono[i]=by;S.le[i]=35;S.ef[i]=Math.max(1,Math.round(S.ef[i]*.6));S.dp[i]=1;log(`Golpe em ${nome(i)}: a tropa, comprada antes, entrega a área para ${entNome(by)}.`,by)}
+     else{S.dono[i]='neu';S.ef[i]=Math.max(1,Math.ceil(S.ef[i]/2));S.ap[i]=50;S.le[i]=50;log(`Golpe interno em ${nome(i)}: com a lealdade baixa, a tropa se separa de ${entNome(o)}.`,o)}
+     delete S.inv[i];delete S.comp[i];flash(i);continue}}}
+  for(let i=0;i<N;i++){const o=S.dono[i];S.pr[i]=Math.max(0,S.pr[i]*.85-2);if(S.dp[i]>0)S.dp[i]--;S.tm[i]++;if(S.rev[i]){S.rev[i]--;if(!S.rev[i])delete S.rev[i]}
+   if(o==='neu'){if(S.ef[i]<4&&rnd()<.15)S.ef[i]++;continue}
+   let d=(50-S.ap[i])*.03-S.pr[i]*.04;if(o==='tcp')d+=.6;if(o==='pcc')d+=.3;if(o==='mil')d-=1+Math.min(S.tm[i],24)*.12;if(o==='eu'&&S.E.eu.perfil==='comu')d+=1;if(o==='pm')d+=.4;
+   S.ap[i]=clamp(S.ap[i]+d,0,100);
+   const imune=o==='eu'&&S.E.eu.perfil==='comu';
+   if(!imune&&o!=='pm'&&S.ap[i]<15&&rnd()<(o==='tcp'?.15:.3)){if(S.ap[i]<8&&S.ef[i]<=3&&own(o).length>1&&S.E[o].qg!==i){S.dono[i]='neu';S.ef[i]=2;S.ap[i]=50;flash(i);log(`Moradores de ${nome(i)} rejeitam ${entSigla(o)}: área sem domínio.`,o)}else{S.ef[i]=Math.max(1,S.ef[i]-Math.max(1,Math.round(S.ef[i]*.2)))}}
+  }
+  if(S.E.pm){let k=0;for(let i=0;i<N;i++)if(S.dono[i]==='pm'&&S.tm[i]>=2&&S.dp[i]===0)k++;const g=Math.min(3,k*.5);S.E.pm.ganhoOcup=g;if(g>0)S.E.pm.aprov=clamp(S.E.pm.aprov+g,0,100)}
+  if(S.atq)for(const k in S.atq)if(S.atq[k]<S.t)delete S.atq[k];
+  for(const e of ARMED){const E=S.E[e];if(E&&E.vivo&&E.qg<0&&E.qgCd===0&&!isPlayer(e)){const o=own(e).filter(i=>S.dp[i]===0).sort((a,b)=>FV[b].p-FV[a].p);if(o.length&&E.caixa>150)fundarQG(e,o[0])}}
+ }
+ S.acoes=acoesMax(S.player);
+}
+function encerrarMes(){
+ if(S.fim)return;
+ S.resumo=[];const ini=S.log.length;const antes=stats().fav;
+ for(const e of ORDEM){if(e===S.player||!S.E[e])continue;if(!S.E[e].vivo&&e!=='pcc'&&e!=='pm')continue;try{e==='pm'?aiPM():aiFac(e)}catch(err){console.error(err)}if(S.fim)break}
+ eventos();
+ atualizaClima();
+ S.chuva=null;
+ S.t++;
+ checaFim();
+ if(!S.fim)iniciarMes(false);
+ checaConquistas();S.resumo=S.log.slice(ini);const dep=stats().fav;S.delta=Object.keys(dep).map(e=>[e,dep[e],dep[e]-antes[e]]);
+ salvar();
+}
+function atualizaClima(){let pm=0,c=0;for(let i=0;i<N;i++)if(S.dono[i]!=='neu'){pm+=S.pr[i];c++}const m=c?pm/c:0;S.clima=clamp(S.clima*.93+(m-(S.prBase??3.5))*.35+(rnd()-.5)*4,-100,100);S.prMed=m}
+function mesAno(t){return`${MESES[t%12]} de ${ANO0+Math.floor(t/12)}`}
+function eventos(){
+ const mes=(S.t+1)%12,ano=ANO0+Math.floor((S.t+1)/12);
+ if(mes<=2&&rnd()<.35){const z=FV[Math.floor(rnd()*N)].z;S.chuva=z;log(`Chuvas fortes ${/^(Zona|Barra|Ilha|Centro)/.test(z)?'na região '+z:'em '+z}: a renda das áreas da região cai pela metade no próximo mês.`,null)}
+ S.carnaval=mes===1;if(S.carnaval){for(let i=0;i<N;i++)if(S.dono[i]!=='neu')S.ap[i]=clamp(S.ap[i]+2,0,100);log('Carnaval: menos operações neste mês e apoio um pouco maior em todas as áreas.',null)}
+ if(mes===9&&ano%2===0){let m=0,c=0;for(let i=0;i<N;i++){m+=S.pr[i];c++}const sw=(rnd()-.5)*70+(m/c-20)*.8;S.clima=clamp(S.clima+sw,-100,100);for(const e in S.E)if(S.E[e].inf>60)S.E[e].caixa+=100;log(`Eleições de ${ano}: o novo governo é ${S.clima>25?'linha-dura':S.clima<-25?'moderado':'de centro'}. Entes com influência alta recebem retorno do lobby.`,null)}
+ if(rnd()<.5){
+  const armadas=[];for(let i=0;i<N;i++){const o=S.dono[i];if(o!=='neu'&&o!=='pm')armadas.push(i)}if(!armadas.length)return;
+  const evs=[
+   ()=>{const top=armadas.slice().sort((a,b)=>S.pr[b]-S.pr[a]).slice(0,20);const i=pick(top),o=S.dono[i];S.ef[i]=Math.max(1,Math.ceil(S.ef[i]/2));S.E[o].armas=Math.max(.6,S.E[o].armas-.03);flash(i);return[`Operação federal em ${nome(i)}: efetivo de ${entSigla(o)} cai pela metade.`,o]},
+   ()=>{const i=pick(armadas),o=S.dono[i];const q=U(2);S.ef[i]=Math.max(1,S.ef[i]-q);return[`Disque-Denúncia em ${nome(i)}: ${entSigla(o)} perde ${q} de efetivo.`,o]},
+   ()=>{const i=pick(armadas),o=S.dono[i];S.ap[i]=clamp(S.ap[i]+20,0,100);return[`Mutirão comunitário em ${nome(i)}: apoio dos moradores sobe.`,o]},
+   ()=>{const big=ARMED.filter(e=>S.E[e]&&own(e).length>=20);if(!big.length)return null;const e=pick(big);const c=own(e).filter(i=>S.ap[i]<40&&S.E[e].qg!==i);if(!c.length)return null;const i=pick(c);S.dono[i]='neu';S.ef[i]=Math.max(1,Math.ceil(S.ef[i]/2));S.ap[i]=50;flash(i);return[`Racha interno em ${nome(i)}: a área se separa de ${entNome(e)}.`,e]},
+   ()=>{const e=pick(ARMED.filter(e=>S.E[e]&&S.E[e].vivo));if(!e)return null;S.E[e].armas=Math.max(.6,S.E[e].armas-.05);return[`Apreensão de armas atinge ${entNome(e)}.`,e]},
+   ()=>{if(!S.E.mil.vivo)return null;S.E.mil.inf=Math.max(0,S.E.mil.inf-12);S.cpi=3;return['CPI das milícias: a Milícia perde influência e entra no radar da PM por 3 meses.','mil']},
+   ()=>{S.E.pm.aprov=clamp(S.E.pm.aprov-6,0,100);S.clima=clamp(S.clima-10,-100,100);return['Escândalo de corrupção na PM: aprovação cai e o clima fica mais moderado.','pm']},
+   ()=>{let m=0;for(const i of armadas)m+=S.pr[i];if(m/armadas.length<25)return null;S.clima=clamp(S.clima+12,-100,100);return['Onda de violência na cidade: o clima político endurece.',null]}
+  ];
+  for(let k=0;k<4;k++){const r=pick(evs)();if(r){log('Evento: '+r[0],r[1]);break}}
+ }
+ if(S.cpi>0)S.cpi--;
+}
+function checaFim(){
+ const st=stats(),P=S.player,sh=e=>st.pop[e]/st.tot;let armado=0;for(const e of ARMED)armado+=st.pop[e];const ash=armado/st.tot;const TOT=S.modo==='total';
+ let fim=null;
+ if(P==='pm'){if(TOT?armadoN()===0:(ash<=.45&&S.E.pm.aprov>=55))fim={v:true,m:TOT?'Domínio total: nenhuma favela do mapa segue sob domínio armado.':`Domínio armado caiu para ${Math.round(ash*100)}% da população das favelas com aprovação de ${Math.round(S.E.pm.aprov)}.`};else if(S.E.pm.aprov<=8)fim={v:false,m:'A aprovação da PM despencou e o governo interveio no comando.'}}
+ else{
+  if(P!=='pcc'&&own(P).length===0)fim={v:false,m:'Você ficou sem nenhuma favela.'};
+  else if(P==='pcc'&&S.t>6&&own('pcc').length===0&&S.E.pcc.caixa<120)fim={v:false,m:'Sem território e sem caixa, a estrutura se desfez.'};
+  else if(TOT){if(own(P).length>=N)fim={v:true,m:`Domínio total: os ${fmt(N)} territórios do mapa são seus.`}}
+  else if(sh(P)>=(S.alvo||.55))fim={v:true,m:`Você controla ${Math.round(sh(P)*100)}% da população das favelas.`};
+  else if(P==='mil'&&sh('mil')>=.25&&S.E.mil.caixa>=6000&&S.E.mil.inf>=85)fim={v:true,m:'Domínio econômico e político: caixa, influência e território consolidados.'};
+  else if(P==='pcc'&&sh('pcc')>=.1&&S.E.pcc.caixa>=8000&&S.E.pcc.inf>=95)fim={v:true,m:'Estrutura consolidada: caixa, lobby e território.'};
+  else if(ARMED.every(e=>e===P||!S.E[e]||!S.E[e].vivo||(e==='pcc'&&own('pcc').length===0)))fim={v:true,m:'Nenhum rival armado mantém território.'};
+ }
+ if(!fim&&!TOT&&S.t>=DURACAO){const sc=placar();const best=sc[0];fim={v:best.e===P,m:`Fim do prazo de 5 anos. ${best.e===P?'Você terminou em primeiro':'Quem terminou em primeiro foi '+entNome(best.e)}.`}}
+ if(fim){S.fim=fim;log(fim.m,P);if(S.ach){if(fim.v){const r=cqReg();if(TOT){r.vitT=r.vitT||{};r.vitT[VER]=true}else r.vit[VER]=true;lsSet(CQK,r)}if(fim.v&&(TOT||S.t<DURACAO)&&!A().golpes&&!A().perdeuQG&&P!=='pm')A().semcao=true;checaConquistas()}}
+}
+function placar(){const st=stats();return Object.keys(S.E).map(e=>{const E=S.E[e];let s;if(e==='pm'){let a=0;for(const x of ARMED)a+=st.pop[x];s=(1-a/st.tot)*100+E.aprov*.3+E.inf*.1}else s=st.pop[e]/st.tot*100+E.caixa/120+E.inf*.3;return{e,s}}).sort((a,b)=>b.s-a.s)}
+
+/* ================= IA ================= */
+function aiFac(e){
+ const E=S.E[e],T=ENT[e];if(e==='pcc')aiPCC();
+ let ap=acoesMax(e);let mine=own(e);if(!mine.length)return;
+ const agr=T.agr*DIFS[S.dif].agr*(e==='mil'&&S.t<18?1.1:1);
+ const low=mine.filter(i=>S.ap[i]<28&&S.dp[i]===0).sort((a,b)=>FV[b].p-FV[a].p).slice(0,4);
+ for(const i of low)if(E.caixa>custoSocial(i)*4)social(e,i);
+ const alvoInf=e==='mil'?50:e==='pcc'?80:30;if(E.inf<alvoInf&&E.caixa>custoLobby(e)*3)lobby(e);
+ if(e==='cv'&&E.acerto===0&&S.clima<10&&E.caixa>custoAcerto()*3&&rnd()<.4)acerto();
+ if(E.caixa>900&&E.armas<1.9&&rnd()<.5)armar(e);
+ {let orc=Math.max(0,E.caixa*.12);const fr0=new Set(fronteira(e));
+  for(const i of mine){if(orc<=0)break;if(leal(i)<35&&S.bon[i]!==S.t){const c=custoBonus(i);if(c<=orc&&bonusTropa(e,i))orc-=c}}
+  if(e!=='pcc'){const ricas=mine.filter(i=>S.dp[i]===0&&!fr0.has(i)).sort((a,b)=>pe(b)-pe(a)).slice(0,3);
+   for(const i of ricas){const c=INV.a.c(i,inv(i).a);if(inv(i).a<2&&c<=orc&&rnd()<.5&&investir(e,i,'a'))orc-=c}
+   const frs=[...fr0].sort((a,b)=>ameaca(b,e)-ameaca(a,e)).slice(0,4);
+   for(const i of frs){const v=inv(i);const k=v.r<2?'r':v.eq<2?'eq':'ar';if(v[k]>=3)continue;const c=INV[k].c(i,v[k]);if(c<=orc&&rnd()<.6&&investir(e,i,k))orc-=c}}}
+ if(e!=='pcc'&&rnd()<.35)for(const o of ARMED){if(o===e||!S.E[o]||!S.E[o].vivo||!vencendo(e,o))continue;const alvo=own(o).filter(i=>S.E[o].qg!==i&&ADJ[i].some(j=>S.dono[j]===e)).sort((a,b)=>pe(b)-pe(a))[0];if(alvo!=null&&E.caixa>custoDes(alvo)*3){comprarDesertores(e,alvo);break}}
+ const reserva=E.caixa*.15;
+ const fr=fronteira(e);const cand=[];const seen=new Set();
+ for(const i of fr)for(const j of ADJ[i]){const o=S.dono[j];if(o===e||seen.has(j)||pacto(e,o)||jaAtacou(e,j))continue;seen.add(j);
+  const need=Math.ceil(S.ef[j]*unitDef(j)/unitAtk(e)*agr)+1;let v=(pe(j)/1500+1)*(1+((FV[j].i||3)-3)*.2)*(o==='neu'?1.3:1)*(o==='pm'?.4:1)*(o===S.player&&S.dif==='dificil'?1.3:1);if(S.E[o]&&S.E[o].qg===j)v*=1.2;v*=(1-rel(e,o)/200);if(S.mob[j])v*=1.5;
+  cand.push({j,need,sc:v/need})}
+ cand.sort((a,b)=>b.sc-a.sc);
+ const maxAtk=e==='pcc'?1:Math.max(1,Math.floor(ap*.8));let feitos=0;
+ for(const c of cand){if(feitos>=maxAtk||ap<=0)break;const j=c.j;if(S.dono[j]===e)continue;let have=sobra(e,j);
+  if(have<c.need){const fs=fontes(e,j).concat(ADJ[j].filter(k=>S.dono[k]===e&&S.dp[k]===0&&S.ef[k]<=1));if(!fs.length)continue;const src=fs.sort((a,b)=>S.ef[b]-S.ef[a])[0];const falta=c.need-have;const custo=custoRec(e,src)*falta;if(E.caixa-custo<reserva)continue;recrutar(e,src,falta);have=sobra(e,j)}
+  if(have>=c.need){atacar(e,j,Math.min(have,Math.ceil(c.need*1.25)));ap--;feitos++}}
+ if(feitos===0&&ap>0&&e!=='pcc'&&rnd()<.15){const frS=new Set(fronteira(e));const srcs=mine.filter(i=>S.dono[i]===e&&S.dp[i]===0&&S.ef[i]>U(15)&&!frS.has(i)).sort((a,b)=>S.ef[b]-S.ef[a]).slice(0,3);let best=null;
+  for(const s0 of srcs)for(let j=0;j<N;j++){const o=S.dono[j];if(o===e||o==='pm'||pacto(e,o)||jaAtacou(e,j)||dist2(s0,j)>6.25e8)continue;const need=Math.ceil(S.ef[j]*unitDef(j)/unitAtk(e)*agr*1.3)+1;if(need>S.ef[s0]-U(5))continue;const v=(pe(j)/1500+1)*(S.mob[j]?1.6:1)*(1-rel(e,o)/200)/need;if(!best||v>best.v)best={s0,j,need,v}}
+  if(best){atacar(e,best.j,Math.min(S.ef[best.s0]-1,Math.ceil(best.need*1.2)),{src:best.s0});ap=0}}
+ const def=Math.max(0,(E.caixa-reserva)*.5);if(def>20)reforcarFronteira(e,def);
+ if(ap>0)reorganizar(e);
+}
+function aiPCC(){const E=S.E.pcc;if(!E)return;
+ if(E.lav===0&&E.caixa>400&&rnd()<.6)lavagem();
+ if(E.inf<85&&E.caixa>custoLobby('pcc')*2)lobby('pcc');
+ let tent=E.caixa>3000?3:E.caixa>1200?2:1;
+ const mine=new Set(own('pcc'));
+ const cand=[];for(let i=0;i<N;i++){const o=S.dono[i];if(o==='pcc'||o==='pm'||pacto('pcc',o))continue;if(o!=='neu'&&!(S.ap[i]<35||S.dp[i]>0))continue;if(o!=='neu'&&S.E[o]&&S.E[o].qg===i)continue;const ch=chanceNeg(i);const viz=ADJ[i].some(j=>mine.has(j));cand.push({i,sc:ch*(FV[i].p/1000+2)*(viz?1.6:1)})}
+ cand.sort((a,b)=>b.sc-a.sc);
+ for(const c of cand.slice(0,6)){if(tent<=0)break;if(E.caixa<custoNeg(c.i)+150)continue;if(chanceNeg(c.i)<.45)continue;negociar(c.i);tent--}
+}
+function aiPM(){const P=S.E.pm;
+ if(P.inf<40&&P.caixa>custoLobby('pm')*2)lobby('pm');
+ if(P.pool<420&&P.caixa>200){const k=Math.min(40,Math.floor((P.caixa-150)/3));if(k>0){P.caixa-=k*3;P.pool+=k}}
+ let ops=(S.clima>30?3:2)-(S.carnaval?1:0);
+ const alvos=[];for(let i=0;i<N;i++){const o=S.dono[i];if(o==='neu'||o==='pm')continue;const E=S.E[o];let s=S.pr[i]+pe(i)/2500;if(o==='cv'&&S.clima>0)s+=20+S.clima*.2;if(o==='mil')s-=S.cpi>0?0:45;{const rg=regiao(i);s+=rg==='cap'?10:rg==='int'?-10:0}if(E.acerto>0&&S.pr[i]<70)s-=100;s-=E.inf*.25;if(o===S.player)s+=8;alvos.push({i,s})}
+ alvos.sort((a,b)=>b.s-a.s);
+ let feitas=0;for(const a of alvos.slice(0,18)){if(feitas>=ops||a.s<15)break;if(jaAtacou('pm',a.i))continue;const n=Math.min(Math.floor(P.pool*.12),pmCap(a.i),Math.ceil(S.ef[a.i]*1.4)+U(6));if(n<4||n<S.ef[a.i])continue;if(P.caixa<custoOp(n))break;operacao(a.i,n,false);feitas++}
+ if(P.caixa>500&&P.inf>=30&&rnd()<.35){const c=[];for(let i=0;i<N;i++){const o=S.dono[i];if(o!=='neu'&&o!=='pm'&&o!=='mil'&&S.ef[i]<=U(6)&&S.pr[i]>30)c.push(i)}if(c.length){const i=c.sort((a,b)=>FV[b].p-FV[a].p)[0];const n=Math.min(Math.floor(P.pool*.1),pmCap(i),S.ef[i]*3+U(8));if(P.caixa>=custoOcup(i))operacao(i,n,true)}}
+ for(const i of own('pm'))if(S.ap[i]<40&&P.caixa>150)social('pm',i);
+ if(rnd()<.15&&S.clima<-20){const c=[];for(let i=0;i<N;i++)if(S.dono[i]==='cv'||S.dono[i]==='tcp')c.push(i);if(c.length)arrego(pick(c))}
+}
+
+/* ================= persistência ================= */
+function salvar(){if(S)lsSet(SAVE,S)}
+function log(m,e){S.log.push({t:S.t,m,e});if(S.log.length>400)S.log.splice(0,S.log.length-400)}
+async function carregaEdicoes(){
+ try{if(!window.claude?.use)return;db=await window.claude.use('db');if(!db)return;
+  const[s1,s2]=await Promise.all([db.doc('mapa/edicoes').get(),db.doc('mapa/desenhos').get()]);dbOk=true;
+  if(s1.exists){const d=JSON.parse(JSON.stringify(s1.data()||{}));const g=s2.exists?JSON.parse(JSON.stringify((s2.data()||{}).g||{})):{};const novo={e:d.e||{},qg:d.qg||{},j:d.j||{},nv:d.nv||{},g};
+   if(JSON.stringify(novo)!==JSON.stringify(EDIT)){EDIT=novo;lsSet(EDK,EDIT);buildWorld();if(S&&S.dono.length!==N){S=null;toast('O mapa foi atualizado no editor. Comece um novo jogo.')}render()}}
+ }catch(err){dbOk=false}
+}
+let gravando=Promise.resolve();
+function limpaEdit(){if(!ALLBY.size)return;const ok=id=>ALLBY.has(String(id))||EDIT.j[id]||EDIT.nv[id];for(const id of Object.keys(EDIT.e))if(!ALLBY.has(id))delete EDIT.e[id];
+ for(const[id,j]of Object.entries(EDIT.j)){j.m=j.m.filter(m=>ALLBY.has(String(m))||EDIT.nv[m]);if(!j.m.length)delete EDIT.j[id]}
+ for(const id of Object.keys(EDIT.g))if(!ok(id))delete EDIT.g[id];for(const k of Object.keys(EDIT.qg))if(!ok(EDIT.qg[k]))delete EDIT.qg[k]}
+function gravaEdicoes(){limpaEdit();lsSet(EDK,EDIT);if(!db)return Promise.resolve('local');const t=new Date().toISOString();const a={e:EDIT.e,qg:EDIT.qg,j:EDIT.j,nv:EDIT.nv,atualizado:t},b={g:EDIT.g,atualizado:t};
+ if(JSON.stringify(a).length>240000||JSON.stringify(b).length>240000){toast('Edições grandes demais para a nuvem; ficaram salvas neste aparelho.');return Promise.resolve('local')}
+ gravando=gravando.then(()=>db.doc('mapa/edicoes').set(a)).then(()=>db.doc('mapa/desenhos').set(b)).then(()=>'nuvem').catch(()=>'local');return gravando}
+
+/* ================= mapa (canvas) ================= */
+const cv=$('#cv'),ctx=cv.getContext('2d');const hit=document.createElement('canvas').getContext('2d');
+const V={s:.01,tx:0,ty:0,w:0,h:0,dpr:1};
+let need=false;
+function resize(){const r=cv.getBoundingClientRect();V.dpr=Math.min(2,window.devicePixelRatio||1);V.w=r.width;V.h=r.height;cv.width=Math.round(r.width*V.dpr);cv.height=Math.round(r.height*V.dpr);if(!V.fitted&&D){fit();V.fitted=true}draw()}
+function clampV(){if(!BBS||!V.w)return;const[x0,y0,x1,y1]=BBS;V.minS=Math.min(V.w/(x1-x0),V.h/(y1-y0))*.85;if(V.s<V.minS){const cx=(V.w/2-V.tx)/V.s,cy=(V.ty-V.h/2)/V.s;V.s=V.minS;V.tx=V.w/2-cx*V.s;V.ty=V.h/2+cy*V.s}
+ const sx0=x0*V.s+V.tx,sx1=x1*V.s+V.tx,sy0=-y1*V.s+V.ty,sy1=-y0*V.s+V.ty;const mx=V.w*.35,my=V.h*.35;if(sx1<mx)V.tx+=mx-sx1;if(sx0>V.w-mx)V.tx-=sx0-(V.w-mx);if(sy1<my)V.ty+=my-sy1;if(sy0>V.h-my)V.ty-=sy0-(V.h-my)}
+function fit(){if(!D)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;if(BBS)[x0,y0,x1,y1]=BBS;else for(const b of BB){x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}const pad=20;const ww=Math.max(50,V.w-pad*2),hh=Math.max(50,V.h-pad*2-(window.innerWidth<900&&!$('#info').hidden?$('#info').offsetHeight:0));V.s=Math.min(ww/(x1-x0),hh/(y1-y0));V.tx=V.w/2-(x0+x1)/2*V.s;V.ty=pad+hh/2+(y0+y1)/2*V.s;draw()}
+function abrirRegiao(){fit();const P=S&&S.player;let c=null;if(P&&S.E[P]&&S.E[P].qg>=0)c=FV[S.E[P].qg].c;else if(P==='pm')c=[(-43.20-D.meta.lon0)*D.meta.kx,(-22.90-D.meta.lat0)*D.meta.ky];else if(P)c=[(-43.30-D.meta.lon0)*D.meta.kx,(-22.88-D.meta.lat0)*D.meta.ky];if(!c)return;V.s=V.w/(window.innerWidth<600?32000:60000);const infoH=window.innerWidth<900&&!$('#info').hidden?$('#info').offsetHeight:0;V.tx=V.w/2-c[0]*V.s;V.ty=(V.h-infoH)/2+c[1]*V.s;draw()}
+function focus(i,minS){const c=FV[i].c;V.s=Math.max(V.s,minS||.05);const infoH=window.innerWidth<900&&!$('#info').hidden?$('#info').offsetHeight:0;V.tx=V.w/2-c[0]*V.s;V.ty=(V.h-infoH)/2+c[1]*V.s;draw()}
+const toW=(sx,sy)=>[(sx-V.tx)/V.s,-(sy-V.ty)/V.s];
+function zoomAt(f,sx,sy){const ns=clamp(V.s*f,V.minS||.0005,.6);const[wx,wy]=toW(sx,sy);V.s=ns;V.tx=sx-wx*ns;V.ty=sy+wy*ns;draw()}
+function draw(){if(!need){need=true;requestAnimationFrame(render2d)}}
+let stripe=null;const MW=new Map();
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);const colCache=new Map();
+const MQD=matchMedia('(prefers-color-scheme: dark)');
+function col(k){const key=k+(document.documentElement.dataset.theme||'')+(MQD.matches?'d':'l');if(!colCache.has(key)){probe.style.color=`var(${k})`;colCache.set(key,getComputedStyle(probe).color)}return colCache.get(key)}
+let snap=null,interacting=false,idleT=null;
+function startInteract(){if(!interacting){if(!snap)snap={c:document.createElement('canvas')};snap.c.width=cv.width;snap.c.height=cv.height;snap.c.getContext('2d').drawImage(cv,0,0);snap.s=V.s;snap.tx=V.tx;snap.ty=V.ty;interacting=true}clearTimeout(idleT)}
+function endInteract(){clearTimeout(idleT);idleT=setTimeout(()=>{interacting=false;draw()},160)}
+let BC=null;
+function drawBase(g,d,CID){const B=!BASE?null:V.s<.0015&&BASE.lo00?BASE.lo00:V.s<.0035&&BASE.lo0?BASE.lo0:V.s<.007&&BASE.lo1?BASE.lo1:V.s<.02&&BASE.lo2?BASE.lo2:BASE;
+ const TT=!BASE?null:B===BASE?BASE.T:B.T;const strokeT=(full,tm)=>{if(!TT||!tm){g.stroke(full);return}const ts=TT.ts,x0=Math.floor(-V.tx/V.s/ts)-1,x1=Math.floor((V.w-V.tx)/V.s/ts)+1,y0=Math.floor((V.ty-V.h)/V.s/ts)-1,y1=Math.floor(V.ty/V.s/ts)+1;for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const p=tm.get(gx+':'+gy);if(p)g.stroke(p)}};g.setTransform(1,0,0,1,0,0);g.fillStyle=col('--sea');g.fillRect(0,0,cv.width,cv.height);g.setTransform(d*V.s,0,0,-d*V.s,d*V.tx,d*V.ty);
+ if(CID){const q=1/V.s;g.fillStyle=col('--uf');g.fill(B.uf,'evenodd');g.fill(B.mun,'evenodd');g.fillStyle=col('--land');g.fill(B.rio,'evenodd');g.fillStyle=col('--sea');g.fill(B.agua,'evenodd');g.save();g.clip(B.rio,'evenodd');g.lineJoin='round';g.lineCap='round';g.strokeStyle=col('--road');[0,2.4,1.7,1.2].forEach((w,k)=>{if(!k)return;g.lineWidth=w*q;strokeT(B.vias[k],TT&&TT.vias[k])});g.restore();g.strokeStyle=col('--div');g.lineWidth=1.2*q;strokeT(B.rio,TT&&TT.rio)}
+ else if(BASE){const q=1/V.s;g.fillStyle=col('--uf');g.fill(B.uf,'evenodd');if(UFB){const[a,b2,c,e]=UFB,F=Math.min(c-a,e-b2)*.12,sea=col('--sea');const fade=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,sea);gr.addColorStop(1,sea.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+).*$/,'rgba($1,$2,$3,0)'));g.fillStyle=gr;g.fillRect(rx,ry,rw,rh)};fade(a,0,a+F,0,a-1,b2-1,F+1,e-b2+2);fade(c,0,c-F,0,c-F,b2-1,F+1,e-b2+2);fade(0,b2,0,b2+F,a-1,b2-1,c-a+2,F+1);fade(0,e,0,e-F,a-1,e-F,c-a+2,F+1)}g.fillStyle=col('--land');g.fill(B.mun,'evenodd');g.fillStyle=col('--sea');g.fill(B.agua,'evenodd');
+  g.lineJoin='round';g.lineCap='round';g.strokeStyle=col('--road');[0,2.4,1.7,1.2].forEach((w,k)=>{if(!k||(k===3&&V.s<.004))return;g.lineWidth=w*q*(V.s<.003?.7:1);strokeT(B.vias[k],TT&&TT.vias[k])});
+  g.strokeStyle=col('--div');g.lineWidth=1*q;strokeT(B.mun,TT&&TT.mun)}
+}
+function render2d(){need=false;if(!D)return;const d=V.dpr;
+ if(interacting&&snap){clampV();const k=V.s/snap.s;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=col('--sea');ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(k,0,0,k,(V.tx-snap.tx*k)*d,(V.ty-snap.ty*k)*d);ctx.drawImage(snap.c,0,0);return}
+ clampV();const CID=cidade()&&BASE&&BASE.rio;
+ {const key=[V.s,V.tx,V.ty,cv.width,cv.height,VER,col('--sea'),col('--land'),!!BASE].join('|');if(!BC)BC={c:document.createElement('canvas'),k:''};if(BC.k!==key){if(BC.c.width!==cv.width||BC.c.height!==cv.height){BC.c.width=cv.width;BC.c.height=cv.height}drawBase(BC.c.getContext('2d'),d,CID);BC.k=key}
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(BC.c,0,0)}
+ ctx.setTransform(d*V.s,0,0,-d*V.s,d*V.tx,d*V.ty);
+ const px=1/V.s;
+ if(V.s>.004){ctx.save();ctx.strokeStyle=col('--mute');ctx.globalAlpha=.45;ctx.lineWidth=1.2*px;ctx.setLineDash([5*px,5*px]);ctx.beginPath();for(const[i,j,nm]of COR){if(nm&&EXPN.has(nm))continue;ctx.moveTo(...FV[i].c);ctx.lineTo(...FV[j].c)}ctx.stroke();ctx.restore()}
+ const sel=ui.sel;
+ if(S&&sel>=0){ctx.save();ctx.strokeStyle=col('--ink');ctx.globalAlpha=.5;ctx.lineWidth=1.5*px;ctx.beginPath();for(const j of ADJ[sel]){ctx.moveTo(...FV[sel].c);ctx.lineTo(...FV[j].c)}ctx.stroke();ctx.restore()}
+ const neu=col('--neu');const now=performance.now();let anim=false;
+ const vx0=-V.tx/V.s,vx1=(V.w-V.tx)/V.s,vy1=V.ty/V.s,vy0=(V.ty-V.h)/V.s;const fora=i=>{const q=BB[i];return q[2]<vx0||q[0]>vx1||q[3]<vy0||q[1]>vy1};
+ const dots=new Map();
+ for(let i=0;i<N;i++){if(fora(i))continue;const o=S?S.dono[i]:dono0(i);const c=o==='neu'?neu:entCor(o);
+  const b=BB[i];const sz=Math.max(b[2]-b[0],b[3]-b[1])*V.s;
+  if(sz<6){const r=clamp(1.5+Math.sqrt(FV[i].p)/80,1.6,4.5)*px;let dp=dots.get(c);if(!dp){dp=new Path2D();dots.set(c,dp)}dp.moveTo(FV[i].c[0]+r,FV[i].c[1]);dp.arc(FV[i].c[0],FV[i].c[1],r,0,7)}else{ctx.fillStyle=c;ctx.fill(PATH[i])}
+  if(ui.revisar&&FV[i].s!=='m'){ctx.save();ctx.strokeStyle='#e0c21f';ctx.lineWidth=2.5*px;ctx.stroke(PATH[i]);if(sz<6){ctx.beginPath();ctx.arc(FV[i].c[0],FV[i].c[1],5*px,0,7);ctx.stroke()}ctx.restore()}
+ }
+ for(const[c,dp]of dots){ctx.fillStyle=c;ctx.fill(dp)}
+ if(BASE&&BASE.exp.length){ctx.save();if(CID)ctx.clip(BASE.rio,'evenodd');ctx.lineJoin='round';ctx.lineCap='round';const w=clamp(1.4+V.s*40,1.6,5);ctx.globalAlpha=.9;ctx.strokeStyle=col('--expc');ctx.lineWidth=(w+1.8)*px;for(const x of BASE.exp)ctx.stroke(x.p);ctx.strokeStyle=col('--exp');ctx.lineWidth=w*px;for(const x of BASE.exp)ctx.stroke(x.p);ctx.restore()}
+ if(S){if(!stripe){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.moveTo(0,8);g.lineTo(8,0);g.stroke();stripe=ctx.createPattern(c,'repeat')}
+  for(let i=0;i<N;i++)if(S.dp[i]>0&&!fora(i)){ctx.save();ctx.setLineDash([3*px,2*px]);ctx.strokeStyle='#fff';ctx.lineWidth=1.6*px;ctx.stroke(PATH[i]);ctx.restore()}}
+ const alvo=new Set();if(S&&ui.modo&&ui.modo.tipo==='mover')ADJ[ui.modo.de].forEach(j=>{if(S.dono[j]===S.player)alvo.add(j)});if(S&&ui.modo&&ui.modo.tipo==='mob'){alvo.add(ui.modo.alvo);for(let j=0;j<N;j++)if(S.dono[j]===S.player&&S.ef[j]>1&&S.dp[j]===0)alvo.add(j)}
+ for(const j of alvo){ctx.save();ctx.strokeStyle=col('--ink');ctx.setLineDash([4*px,3*px]);ctx.lineWidth=2.5*px;ctx.stroke(PATH[j]);const b=BB[j];if(Math.max(b[2]-b[0],b[3]-b[1])*V.s<6){ctx.beginPath();ctx.arc(FV[j].c[0],FV[j].c[1],7*px,0,7);ctx.stroke()}ctx.restore()}
+ for(const[i,t0]of ui.flash){const k=(now-t0)/1400;if(k>1||!FV[i]){ui.flash.delete(i);continue}anim=true;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=col('--ink');ctx.lineWidth=3*px;ctx.beginPath();ctx.arc(FV[i].c[0],FV[i].c[1],(8+k*26)*px,0,7);ctx.stroke();ctx.restore()}
+ if(ui.juntar){ctx.save();ctx.strokeStyle=col('--ink');ctx.lineWidth=3*px;for(const j of ui.juntar){ctx.stroke(PATH[j]);ctx.beginPath();ctx.arc(FV[j].c[0],FV[j].c[1],6*px,0,7);ctx.fill()}ctx.restore()}
+ if(ui.desenho&&ui.desenho.pts.length){const pts=ui.desenho.pts;ctx.save();ctx.strokeStyle=col('--ink');ctx.lineWidth=2.5*px;ctx.beginPath();pts.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();if(pts.length>2){ctx.setLineDash([5*px,4*px]);ctx.beginPath();ctx.moveTo(...pts[pts.length-1]);ctx.lineTo(...pts[0]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.18;ctx.fillStyle=col('--ink');ctx.beginPath();pts.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.globalAlpha=1}
+  ctx.fillStyle=col('--paper');for(const[x,y]of pts){ctx.beginPath();ctx.arc(x,y,5*px,0,7);ctx.fill();ctx.stroke()}ctx.restore()}
+ if(sel>=0){ctx.save();ctx.lineWidth=4*px;ctx.strokeStyle=col('--paper');ctx.stroke(PATH[sel]);ctx.lineWidth=2*px;ctx.strokeStyle=col('--ink');ctx.stroke(PATH[sel]);ctx.beginPath();ctx.arc(FV[sel].c[0],FV[sel].c[1],9*px,0,7);ctx.lineWidth=2.5*px;ctx.stroke();ctx.restore()}
+ ctx.setTransform(1,0,0,1,0,0);
+ const P=(x,y)=>[(x*V.s+V.tx)*d,(-y*V.s+V.ty)*d];
+ if(S)for(const e in S.E){const q=S.E[e].qg;if(q<0||S.dono[q]!==e)continue;const[x,y]=P(...FV[q].c);qgMark(x,y,entCor(e),d)}
+ {const pmc=[(-43.180-D.meta.lon0)*D.meta.kx,(-22.913-D.meta.lat0)*D.meta.ky];const[x,y]=P(...pmc);ctx.save();ctx.fillStyle=ENT.pm.cor;ctx.strokeStyle='#fff';ctx.lineWidth=1.5*d;ctx.beginPath();ctx.rect(x-6*d,y-6*d,12*d,12*d);ctx.fill();ctx.stroke();ctx.restore()}
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ const halo=col('--land'),ink=col('--ink'),mute=col('--mute');
+ const occ=[];const free=(x,y,w,h)=>{for(const o of occ)if(x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1])return false;occ.push([x,y,w,h]);return true};
+ let curF='';const setF=f=>{if(curF!==f){ctx.font=f;curF=f}};const mw=(t,f)=>{const k=f+'\u0001'+t;let w=MW.get(k);if(w==null){setF(f);w=ctx.measureText(t).width;if(MW.size>20000)MW.clear();MW.set(k,w)}return w};
+ const lab=(t,x,y,f,c,hl)=>{if(x<-200*d||y<-40*d||x>cv.width+200*d||y>cv.height+40*d)return false;const w=mw(t,f)+6*d,h=16*d;if(x<-w||y<-h||x>cv.width+w||y>cv.height+h)return;if(!free(x-w/2,y-h/2,w,h))return false;setF(f);ctx.strokeStyle=hl||halo;ctx.lineWidth=3.5*d;ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y);return true};
+ const labR=(t,x,y,f,c)=>{const w=mw(t,f)+4*d,h=15*d;if(x>cv.width||y<-h||y>cv.height+h||x+w<0)return false;if(!free(x,y-h/2,w,h))return false;setF(f);ctx.textAlign='left';ctx.strokeStyle=halo;ctx.lineWidth=3.5*d;ctx.strokeText(t,x+2*d,y);ctx.fillStyle=c;ctx.fillText(t,x+2*d,y);ctx.textAlign='center';return true};
+ if(BASE&&BASE.exp.length&&V.s>.0045){const tc=col('--expt');setF(`600 ${11*d}px "Fira Sans", system-ui, sans-serif`);
+  for(const x of BASE.exp){const n=x.n==='Rodovia Presidente Dutra'?'Via Dutra':x.n;const tw=ctx.measureText(n).width;const segM=tw/d/V.s*1.15;const step=Math.max(segM*3,Math.min(x.L/2,(V.w/V.s)*.8));
+   for(let s0=step/2;s0<x.L-segM;s0+=step){let k=1;while(k<x.cum.length-1&&x.cum[k]<s0)k++;const a=x.pts[k-1],b=x.pts[Math.min(k,x.pts.length-1)];
+    let k2=k;while(k2<x.cum.length-1&&x.cum[k2]<s0+segM)k2++;const e=x.pts[k2];if(CID&&!(noRio(a[0],a[1])&&noRio(e[0],e[1])))continue;
+    const[sx,sy]=P(a[0],a[1]);const[ex,ey]=P(e[0],e[1]);const mx=(sx+ex)/2,my=(sy+ey)/2;if(mx<0||my<0||mx>cv.width||my>cv.height)continue;
+    let ang=Math.atan2(ey-sy,ex-sx);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
+    const bw=Math.abs(Math.cos(ang))*tw+Math.abs(Math.sin(ang))*12*d,bh=Math.abs(Math.sin(ang))*tw+Math.abs(Math.cos(ang))*12*d;if(!free(mx-bw/2,my-bh/2,bw,bh))continue;
+    ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.strokeStyle=halo;ctx.lineWidth=3.5*d;ctx.strokeText(n,0,0);ctx.fillStyle=tc;ctx.fillText(n,0,0);ctx.restore()}}}
+ if(BASE){const pc=col('--place');
+  const GEO=CID&&BASE.geoRio?BASE.geoRio:BASE.geo,PLS=CID&&BASE.placesRio?BASE.placesRio:BASE.places;
+  const seat=col('--seat'),seah=col('--sea');for(const g of GEO){if(!(g.big?V.s>.0012:V.s>.006))continue;const[a,b]=P(...g.c);const ag=/^(Ba[ií]a|Enseada|Oceano|Lagoa)/.test(g.n);lab(g.n,a,b,`italic 500 ${(g.big?14:12)*d}px "Fira Sans", system-ui, sans-serif`,ag?seat:pc,ag?seah:null)}
+  for(const[t,minS,r,wt]of[['mun',0,3.2,700],['dist',.0045,2.4,500],['loc',.009,2,500]]){if(V.s<minS)continue;for(const p of PLS[t]){const[x,y]=P(...p.c);if(x<-80||y<-30||x>cv.width+20||y>cv.height+30)continue;ctx.fillStyle=pc;ctx.beginPath();ctx.arc(x,y,r*d,0,7);ctx.fill();labR(p.n,x+r*d+2*d,y,`${wt} ${(t==='mun'?13:12)*d}px "Fira Sans", system-ui, sans-serif`,t==='mun'?ink:pc)}}}
+ if(S&&V.s>(N<400?.03:.05)){for(let i=0;i<N;i++){if(!S)break;if(fora(i))continue;const[x,y]=P(...FV[i].c);if(x<0||y<0||x>cv.width||y>cv.height)continue;const vis=visivel(i);if(!vis)continue;const t=String(S.ef[i]);const fT=`600 ${12.5*d}px "Fira Sans", system-ui, sans-serif`;const w=mw(t,fT)+9*d;setF(fT);ctx.fillStyle=col('--paper');ctx.globalAlpha=.9;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-9*d,w,18*d,9*d):ctx.rect(x-w/2,y-9*d,w,18*d);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=ink;ctx.fillText(t,x,y+.5*d);occ.push([x-w/2,y-9*d,w,18*d])}}
+ if(V.s>.012&&V.s<=.05){for(const c of CPX.slice(0,60)){const[x,y]=P(c.x,c.y);lab(/^\d/.test(c.n)?'Complexo do '+c.n:c.n,x,y-12*d,`700 ${13*d}px "Fira Sans", system-ui, sans-serif`,ink)}}
+ if(V.s>(N<400?.006:.03)){let nl=0;for(const i of ORDP){if(nl>200)break;if(fora(i))continue;const q=BB[i];if(Math.max(q[2]-q[0],q[3]-q[1])*V.s<(V.s>.06?3:9))continue;const[x,y]=P(...FV[i].c);if(lab(nome(i),x,y+(V.s>.05?18:12)*d,`500 ${13*d}px "Fira Sans", system-ui, sans-serif`,ink))nl++}}
+ ctx.restore();
+ if(anim)draw();
+}
+function qgMark(x,y,c,d){ctx.save();ctx.translate(x,y);ctx.fillStyle=c;ctx.strokeStyle='#fff';ctx.lineWidth=2*d;ctx.beginPath();for(let k=0;k<10;k++){const r=(k%2?4.5:10)*d,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+function hitTest(sx,sy){const[wx,wy]=toW(sx,sy);const k=Math.floor(wx/500)+':'+Math.floor(wy/500);const c=GRID.get(k)||[];for(const i of c)if(hit.isPointInPath(PATH[i],wx,wy))return i;let best=-1,bd=24/V.s;for(let i=0;i<N;i++){const dx=FV[i].c[0]-wx,dy=FV[i].c[1]-wy,dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;best=i}}return best}
+// gestos
+const ptrs=new Map();let gest=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});if(ptrs.size===1)gest={x:e.offsetX,y:e.offsetY,t:performance.now(),moved:false,tx:V.tx,ty:V.ty};else gest&&(gest.moved=true)});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);const cur={x:e.offsetX,y:e.offsetY};
+ if(ptrs.size===2){const ids=[...ptrs.keys()];const other=ptrs.get(ids.find(k=>k!==e.pointerId));const d0=Math.hypot(prev.x-other.x,prev.y-other.y),d1=Math.hypot(cur.x-other.x,cur.y-other.y);if(d0>0){startInteract();const mx=(cur.x+other.x)/2,my=(cur.y+other.y)/2;V.tx+=(cur.x-prev.x)/2;V.ty+=(cur.y-prev.y)/2;zoomAt(d1/d0,mx,my)}}
+ else if(gest){const dx=cur.x-gest.x,dy=cur.y-gest.y;if(Math.hypot(dx,dy)>8)gest.moved=true;if(gest.moved){startInteract();V.tx+=cur.x-prev.x;V.ty+=cur.y-prev.y;draw()}}
+ ptrs.set(e.pointerId,cur)});
+const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(interacting)endInteract();if(ptrs.size===0&&gest){if(!gest.moved&&performance.now()-gest.t<500)tap(e.offsetX,e.offsetY);gest=null}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);gest=null;if(interacting)endInteract()});
+cv.addEventListener('wheel',e=>{e.preventDefault();startInteract();zoomAt(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY);endInteract()},{passive:false});
+cv.addEventListener('dblclick',e=>zoomAt(2,e.offsetX,e.offsetY));
+new ResizeObserver(resize).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ================= interação ================= */
+function visivel(i){if(!S)return false;const P=S.player,o=S.dono[i];if(o===P||S.rev[i])return true;
+ if(P==='pm')return S.pr[i]>=40||ADJ[i].some(j=>S.dono[j]==='pm');
+ if(P==='pcc'&&o==='neu')return true;
+ return ADJ[i].some(j=>S.dono[j]===P)}
+function estim(i){const v=S.ef[i];if(v<=3)return'1–3';if(v<=8)return'4–8';if(v<=15)return'9–15';if(v<=30)return'16–30';return'30+'}
+function meuTurno(){return S&&!S.fim&&!ui.editor}
+function tap(sx,sy){const i=hitTest(sx,sy);
+ if(ui.editor){if(ui.desenho){ui.desenho.pts.push(toW(sx,sy));renderBanner();draw();return}if(ui.juntar){if(i<0)return;ui.juntar.has(i)?ui.juntar.delete(i):ui.juntar.add(i);renderBanner();draw();return}ui.sel=i;draw();renderInfo();if(i>=0)abrirEditor(i);return}
+ if(ui.modo&&ui.modo.tipo==='escolherFav'){if(i<0)return;const qgs=Object.values(qgIds()).map(id=>IDX.get(id));if(qgs.includes(i)){toast('Essa favela é QG de outro ente. Escolha outra.');return}ui.custom.fav=i;ui.sel=i;draw();renderBanner();return}
+ if(ui.modo&&ui.modo.tipo==='mob'){if(i>=0&&S.dono[i]===S.player&&S.ef[i]>1&&S.dp[i]===0){const alvo=ui.modo.alvo;ui.mobSrc=i;ui.modo=null;renderBanner();draw();abrirAtaque(alvo,'mob');return}if(i>=0){toast('Escolha uma favela sua com mais de 1 de efetivo e fora de disputa.');return}}
+ if(ui.modo&&ui.modo.tipo==='mover'&&i>=0&&ADJ[ui.modo.de].includes(i)&&S.dono[i]===S.player){abrirMover(ui.modo.de,i);return}
+ if(ui.modo&&ui.modo.tipo==='mover'){ui.modo=null;renderBanner()}
+ ui.sel=i;draw();renderInfo()}
+function toast(m){const t=$('#toast');const bn=$('#banner');t.style.top=bn&&!bn.hidden?Math.round(bn.getBoundingClientRect().bottom+8)+'px':'';t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ================= render UI ================= */
+function meter(v,c){return`<div class="meter"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`}
+function apCor(v){return v<15?'var(--bad)':v<30?'var(--warn)':'var(--ok)'}
+function chip(e){return`<span class="tag"><span class="dot" style="background:${esc(entCor(e))};width:10px;height:10px"></span> ${esc(e==='neu'?ENT.neu.nome:entNome(e))}</span>`}
+function renderTop(){if(!S){$('#chipNome').textContent='Escolha um lado';$('#chipDot').style.background='var(--neu)';$('#mes').textContent='';$('#caixa').textContent='';$('#pips').innerHTML='';return}
+ const E=S.E[S.player];$('#chipDot').style.background=entCor(S.player);$('#chipNome').textContent=entSigla(S.player);$('#mes').textContent=mesAno(S.t);$('#caixa').textContent=money(E.caixa);
+ const mx=acoesMax(S.player);$('#pips').innerHTML=Array.from({length:mx},(_,k)=>`<i class="${k<S.acoes?'on':''}"></i>`).join('');$('#pips').setAttribute('aria-label',`${S.acoes} de ${mx} ações`);
+ $('#btnFim').disabled=!!S.fim||ui.editor}
+function renderLegend(){if(!S){$('#legend').innerHTML='';return}const st=stats();$('#legend').innerHTML=[...ORDEM.filter(e=>S.E[e]&&(st.fav[e]>0||e===S.player)),'neu'].map(e=>`<span><span class="dot" style="background:${esc(entCor(e))}"></span>${esc(e==='neu'?'Sem domínio':entSigla(e))} ${st.fav[e]}</span>`).join('')}
+function renderInfo(){const box=$('#info');const i=ui.sel;
+ if(!S||i<0){box.hidden=window.innerWidth<900;box.innerHTML=S?resumoPainel():'';return}
+ box.hidden=false;const f=FV[i],o=S.dono[i],P=S.player,E=S.E[P],vis=visivel(i);
+ const qgDe=Object.keys(S.E).find(e=>S.E[e].qg===i&&S.dono[i]===e);
+ let h=`<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h2>${esc(nome(i))}</h2><div class="mute small">${esc([cpx(i)!==nome(i)&&cpx(i),f.z,f.m&&f.m!==f.z?f.m:null].filter(Boolean).join(' · '))}</div></div><button class="btn sm" data-a="fecharInfo" aria-label="Fechar">✕</button></div>`;
+ if(f.k&&f.k.length)h+=`<div class="note" style="margin-top:4px">No mapa de referência: ${esc(f.k.slice(0,3).join('; '))}</div>`;
+ h+=`<div style="margin-top:8px">${chip(o)}${qgDe?'<span class="tag">QG</span>':''}${f.id==='R547'?'<span class="tag">Sede do BOPE</span>':''}${S.dp[i]>0?`<span class="tag">Em disputa: ${S.dp[i]} ${S.dp[i]>1?'meses':'mês'}</span>`:''}${f.s!=='m'?`<span class="tag" title="Dado a revisar">${f.s==='p'?'Dono inferido pela vizinhança':'Sem dado no mapa de referência'}</span>`:''}</div>`;
+ h+=`<div class="grid"><div class="kv"><small>Efetivo</small><b>${vis?S.ef[i]:'~'+estim(i)}</b></div><div class="kv"><small>${f.pf==='censo'&&!(EDIT.e[String(f.id)]&&EDIT.e[String(f.id)].p!=null)?'População (Censo 2022)':'População est.'}</small><b>${fmt(f.p)}</b></div><div class="kv"><small>Renda/mês</small><b>${o==='neu'?'—':o==='pm'?money(rendaBase(i)*.5):money(rendaBase(i)*(1+.12*inv(i).a)*(S.ap[i]<30?.5:1)*ENT[o].renda)}</b></div>
+ <div class="kv"><small>Apoio</small><b>${o==='neu'?'—':Math.round(S.ap[i])}</b>${o==='neu'?'':meter(S.ap[i],apCor(S.ap[i]))}</div><div class="kv"><small>Pressão</small><b>${Math.round(S.pr[i])}</b>${meter(S.pr[i],'var(--warn)')}</div><div class="kv"><small>Importância</small><b style="letter-spacing:1px">${'★'.repeat(f.i||3)}${'☆'.repeat(5-(f.i||3))}</b></div><div class="kv"><small>Defesa do terreno</small><b>×${defTerreno(i).toFixed(2)}</b></div>${o!=='neu'&&o!=='pm'?`<div class="kv"><small>Lealdade da tropa</small><b>${Math.round(leal(i))}</b>${meter(leal(i),leal(i)<30?'var(--bad,#c8322b)':leal(i)<50?'var(--warn)':'var(--good,#2e9e5b)')}</div>`:''}<div class="kv"><small>Relevância</small><b>${f.r??'—'}<span class="mute small">/100</span></b></div>${D.ver.startsWith('est')?`<div class="kv"><small>Região</small><b style="font-size:16px">${REGN[regiao(i)]}</b></div>`:''}</div>
+ ${(()=>{const v=inv(i),tg=[];for(const k in INV)if(v[k])tg.push(`<span class="tag">${INV[k].n} ${v[k]}/3</span>`);if(S.mob[i])tg.push('<span class="tag" style="border-color:var(--warn)">Mobilizada: defesa −40%</span>');if(S.comp[i]&&o!==S.comp[i].by)tg.push(`<span class="tag">Tropa comprada por ${esc(entSigla(S.comp[i].by))}</span>`);return tg.length?`<div style="margin-top:6px">${tg.join('')}</div>`:''})()}${(f.t||[]).length?`<div>${f.t.map(t=>`<span class="tag" title="${esc(TAGS[t].d)}">${esc(TAGS[t].n)}</span>`).join('')}</div>`:''}`;
+ if(meuTurno()){h+='<div class="sec">'+acoesFavela(i)+'</div>'}
+ box.innerHTML=h}
+function acoesFavela(i){const P=S.player,E=S.E[P],o=S.dono[i];const b=(a,t,dis,extra='')=>`<button class="btn sm" data-a="${a}" data-i="${i}" ${extra} ${dis?'disabled':''}>${t}</button>`;const out=[],msgs=[];
+ const semAcao=S.acoes<1,ja=jaAtacou(P,i);
+ const nota=()=>{if(semAcao)msgs.unshift(o===P||(P==='pm'&&o==='pm')?'Sem ações neste mês: mover efetivo só volta no mês que vem.':'Sem ações neste mês. Encerre o mês para recuperar as ações.');return`<div class="row">${out.join('')}</div>${msgs.map(m=>`<p class="note">${m}</p>`).join('')}`};
+ if(P==='pm'){
+  if(o==='pm'){const cs=custoSocial(i)*.8;out.push(b('social',`Serviços públicos · +15 apoio · ${money(cs)}`,E.caixa<cs||S.ap[i]>=100));out.push(b('guarnicao',`Reforçar guarnição · +${U(5)} agentes`,E.pool<U(5)));
+   if(E.caixa<cs)msgs.push(`Serviços públicos custam ${money(cs)}.`);msgs.push(`Arrecadação aqui: ${money(rendaBase(i)*.5)} por mês para a PM.`)}
+  else if(o!=='neu'){const cO=custoOcup(i),cB=custoBope(i),cd=E.bopeCd||0;
+   out.push(b('op','Operação',semAcao||ja));out.push(b('ocup',`Ocupação · ${money(cO)}`,semAcao||ja||E.inf<25||E.caixa<cO));
+   out.push(b('bope',cd>0?`BOPE volta em ${cd} ${cd>1?'meses':'mês'}`:`BOPE · ocupação garantida · ${money(cB)}`,semAcao||ja||cd>0||E.caixa<cB));
+   out.push(b('arrego',`Arrego · +${money(valorArrego(i))} · −5 aprovação`,false));out.push(b('intel',`Inteligência na região · ${money(40)}`,E.caixa<40));
+   if(ja)msgs.push('A PM já agiu contra esta favela neste mês. Cada favela só pode ser alvo uma vez por mês.');
+   if(E.inf<25)msgs.push(`Ocupação exige influência 25 (a PM tem ${Math.round(E.inf)}).`);else if(E.caixa<cO)msgs.push(`Ocupação custa ${money(cO)} e o caixa não cobre.`);
+   if(cd>0)msgs.push(`O BOPE pode ser usado uma vez a cada 4 meses.`);else if(E.caixa<cB)msgs.push(`O BOPE custa ${money(cB)} e o caixa não cobre.`)}
+  else msgs.push('Área sem domínio armado mapeado.');
+  return nota()}
+ if(o===P){const c5=Math.ceil(custoRec(P,i)*5),c20=Math.ceil(custoRec(P,i)*20),cs=custoSocial(i);
+  out.push(b('rec',`Homens de combate +5 · ${money(c5)}`,E.caixa<c5,'data-k="5"'));out.push(b('rec',`Homens de combate +20 · ${money(c20)}`,E.caixa<c20,'data-k="20"'));
+  if(P!=='pcc')out.push(b('investir','Investir na favela',false));
+  out.push(b('social',`Ação social · +15 apoio · ${money(cs)}`,E.caixa<cs||S.ap[i]>=100));
+  out.push(b('moverIni','Mover efetivo · 1 ação',semAcao||S.ef[i]<2||!ADJ[i].some(j=>S.dono[j]===P)));
+  if(E.qg<0)out.push(b('qg',E.qgCd>0?`Novo QG em ${E.qgCd} ${E.qgCd>1?'meses':'mês'}`:`Fundar QG aqui · ${money(150)}`,E.qgCd>0||E.caixa<150||S.dp[i]>0));
+  if(!semAcao){if(S.ef[i]<2)msgs.push('Para mover efetivo, a favela precisa ter pelo menos 2.');else if(!ADJ[i].some(j=>S.dono[j]===P))msgs.push('Para mover efetivo, é preciso ter outra favela sua vizinha a esta.')}
+  return nota()}
+ if(pacto(P,o)){msgs.push(`Você tem ${S.E[P].aliados.includes(o)?'aliança':'trégua'} com ${esc(entNome(o))}. Enquanto o acordo valer, não dá para atacar. Dá para romper na Diplomacia.`);return nota()}
+ const sp=sobra(P,i);
+ if(ja)msgs.push('Você já atacou esta favela neste mês. Cada favela só pode ser atacada uma vez por mês.');
+ if(P==='pcc'){const cn=custoNeg(i),qg=o!=='neu'&&S.E[o]&&S.E[o].qg===i;out.push(b('neg',`Negociar controle · ${money(cn)}`,semAcao||ja||E.caixa<cn||E.inf<6||o==='pm'||qg));
+  if(o==='pm')msgs.push('Não dá para negociar áreas ocupadas pela PM.');else if(qg)msgs.push('Não dá para negociar o QG de outro grupo.');else if(E.inf<6)msgs.push('Negociar exige 6 de influência.');else if(E.caixa<cn)msgs.push(`Negociar custa ${money(cn)} e o caixa não cobre.`);
+  if(o!=='neu'&&!(S.ap[i]<35||S.dp[i]>0))msgs.push('Negociação funciona melhor em áreas sem domínio, com apoio baixo ou em disputa.')}
+ if(sp>0){const pccJa=P==='pcc'&&S.E.pcc.atkMes>0;out.push(b('atk',P==='pcc'?'Ataque pontual':'Atacar',semAcao||ja||pccJa));if(pccJa)msgs.push('O PCC faz no máximo um ataque pontual por mês.');
+  if(P==='mil'&&o!=='pm'){out.push(b('joint','Operação conjunta com a PM',semAcao||ja||E.inf<40||E.caixa<120));if(E.inf<40)msgs.push(`Operação conjunta exige influência 40 (você tem ${Math.round(E.inf)}).`);else if(E.caixa<120)msgs.push(`Operação conjunta custa ${money(120)}.`)}}
+ if(P!=='pcc'&&o!=='pm'){const temSrc=own(P).some(j=>S.ef[j]>1&&S.dp[j]===0);out.push(b('mobIni','Mobilizar de outra favela · o mês todo',semAcao||ja||!temSrc));if(!temSrc)msgs.push('Para mobilizar, você precisa de uma favela com mais de 1 de efetivo e fora de disputa.');
+  if(parceiros(P,i).length){out.push(b('parcIni','Aliança pontual',semAcao||ja||E.inf<5));if(E.inf<5)msgs.push('Aliança pontual exige 5 de influência.')}
+  if(o!=='neu'&&vencendo(P,o)&&ADJ[i].some(j=>S.dono[j]===P)){const cd=custoDes(i);out.push(b('desert',`Comprar desertores · ${money(cd)}`,E.caixa<cd));if(E.caixa<cd)msgs.push(`Comprar desertores custa ${money(cd)} e o caixa não cobre.`)}}
+ if(sp<=0&&P!=='pcc')msgs.push(ADJ[i].some(j=>S.dono[j]===P)?'Para atacar daqui, uma favela sua vizinha precisa ter mais de 1 de efetivo e não pode estar em disputa (favela recém-tomada fica 2 meses em disputa).':o==='pm'?'Nenhuma favela sua faz divisa com esta área ocupada pela PM. Áreas da PM só podem ser atacadas a partir de uma favela vizinha.':'Nenhuma favela sua faz divisa com esta. Dá para mobilizar efetivo de qualquer favela sua, mas isso gasta o mês inteiro e deixa a favela de origem exposta.');
+ if(o!=='neu'&&o!=='pm'&&P!=='pcc'&&!vencendo(P,o))msgs.push(`Comprar desertores só aparece quando você está vencendo a guerra contra ${esc(entSigla(o))} (mais vitórias recentes que eles).`);
+ return nota()}
+function resumoPainel(){const P=S.player,E=S.E[P];const st=stats();
+ return`<h3>${esc(entNome(P))}</h3><p class="mute small" style="margin:4px 0 0">${S.fim?'Partida encerrada.':'Toque numa favela para agir. Arraste para mover o mapa e use dois dedos para ampliar.'}</p>
+ <div class="grid"><div class="kv">${S.modo==='total'?(P==='pm'?`<small>Sob domínio armado · meta 0</small><b>${fmt(armadoN())}</b>`:`<small>Territórios · meta ${fmt(N)}</small><b>${fmt(own(P).length)}</b>`):`<small>Favelas</small><b>${st.fav[P]}</b>`}</div><div class="kv"><small>População${P!=='pm'&&S.modo!=='total'?' · meta '+Math.round((S.alvo||.55)*100)+'%':''}</small><b>${Math.round(st.pop[P]/st.tot*100)}%</b></div><div class="kv"><small>Renda − custos</small><b>${money((E.ultRenda||0)-(E.ultCusto||0))}</b></div><div class="kv"><small>Influência</small><b>${Math.round(E.inf)}</b></div></div>
+ ${logHTML(S.log.slice(-6).reverse())}`}
+function logHTML(list){return`<ul class="log">${list.map(l=>`<li><span class="dot" style="background:${l.e?esc(entCor(l.e)):'var(--neu)'}"></span><span>${esc(l.m)}</span></li>`).join('')}</ul>`}
+function renderBanner(){const b=$('#banner');let h='';
+ if(ui.modo&&ui.modo.tipo==='mover')h=`<span>Toque numa favela sua vizinha para mover o efetivo.</span><button data-a="cancelaModo">Cancelar</button>`;
+ else if(ui.modo&&ui.modo.tipo==='mob')h=`<span>Ataque a ${esc(nome(ui.modo.alvo))}: toque na favela sua que vai mobilizar.</span><button data-a="cancelaModo">Cancelar</button>`;
+ else if(ui.modo&&ui.modo.tipo==='escolherFav')h=`<span>${ui.custom.fav>=0?esc(nome(ui.custom.fav))+' selecionada.':'Toque na favela inicial do seu ente.'}</span>${ui.custom.fav>=0?'<button data-a="confirmaFav">Começar aqui</button>':''}<button data-a="voltaCriar">Voltar</button>`;
+ else if(ui.editor&&ui.desenho){const n=ui.desenho.pts.length;h=`<span>${ui.desenho.alvo?'Redesenhando':'Novo território'}: ${n} ${n===1?'ponto':'pontos'}. Toque no mapa para marcar o contorno.</span><button data-a="desUndo" ${n?'':'disabled'}>Desfazer</button><button data-a="desOk" ${n>=3?'':'disabled'}>Concluir</button><button data-a="desCancel">Cancelar</button>`}
+ else if(ui.editor&&ui.juntar){const n=ui.juntar.size;h=`<span>Juntar: ${n} ${n===1?'território selecionado':'territórios selecionados'}.</span><button data-a="juntarOk" ${n>=2?'':'disabled'}>Juntar</button><button data-a="juntarCancel">Cancelar</button>`}
+ else if(ui.editor)h=`<span>Editor · ${N} territórios. Toque num território para editar.</span><button data-a="juntarIni">Juntar</button><button data-a="desNovo">Desenhar novo</button><button data-a="revisar" aria-pressed="${ui.revisar}">A revisar</button>${removidos().length?`<button data-a="removidos">Removidos (${removidos().length})</button>`:''}<button data-a="sairEditor">Sair</button>`;
+ b.innerHTML=h;b.hidden=!h}
+function render(){renderTop();renderLegend();renderInfo();renderBanner();draw();if(ui.tela!=='jogo')abrirTela();else fecharSheet()}
+
+/* ================= folhas ================= */
+function sheet(h,full){const v=$('#veu'),s=$('#sheet');s.className='sheet'+(full?' full':'');s.innerHTML=h;v.hidden=false;s.scrollTop=0;const f=s.querySelector('[data-focus]')||s.querySelector('button,input');f&&f.focus({preventScroll:true})}
+function fecharSheet(){if(ui.suspRev){ui.suspRev();return}$('#veu').hidden=true;$('#veu').classList.remove('opaco');$('#sheet').innerHTML=''}
+let AC=null,somStop=null;
+function somTiros(dur){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=AC||new C();if(AC.state==='suspended')AC.resume();const ctx=AC,t0=ctx.currentTime+.04,end=t0+dur;
+ const len=Math.floor(ctx.sampleRate*.4),buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);for(let k=0;k<len;k++)ch[k]=Math.random()*2-1;
+ const master=ctx.createGain();master.gain.value=.32;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;master.connect(lp);lp.connect(ctx.destination);
+ const tiro=(t,vol,longe)=>{const src=ctx.createBufferSource();src.buffer=buf;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=longe?550+Math.random()*200:950+Math.random()*600;bp.Q.value=.8;const g=ctx.createGain(),dec=longe?.3:.15;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dec);src.connect(bp);bp.connect(g);g.connect(master);src.start(t,Math.random()*.2,dec+.02);
+  const o=ctx.createOscillator(),og=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(longe?85:130,t);o.frequency.exponentialRampToValueAtTime(40,t+.1);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(vol*.6,t+.004);og.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(og);og.connect(master);o.start(t);o.stop(t+.14)};
+ let t=t0+.05;while(t<end-.1){if(Math.random()<.35){const n=3+Math.floor(Math.random()*5);for(let k=0;k<n&&t<end-.1;k++){tiro(t,.5+Math.random()*.25,false);t+=.075+Math.random()*.03}}else tiro(t,.3+Math.random()*.35,Math.random()<.45);t+=.12+Math.random()*.32}
+ return()=>{try{const n=ctx.currentTime;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(master.gain.value,n);master.gain.linearRampToValueAtTime(0,n+.08)}catch(e){}}}catch(e){return null}}
+function confronto(nm,fim){const pf=prefSom();let feito=false;
+ const rev=()=>{if(feito)return;feito=true;clearTimeout(ui.suspT);ui.suspRev=null;if(somStop){somStop();somStop=null}$('#veu').classList.remove('opaco');fim()};
+ if(!pf.susp){rev();return}
+ ui.suspRev=rev;$('#veu').classList.add('opaco');
+ sheet(`<div class="inner" role="status" aria-live="polite"><p class="mute small" style="margin:0">Confronto em andamento</p><h2 style="margin:4px 0 14px">${esc(nm)}</h2><div class="suspbar"><i></i></div><button class="btn" data-a="pular" data-focus style="width:100%;margin-top:16px">Pular</button><p class="note">Som e suspense podem ser desligados no Menu.</p></div>`);
+ if(pf.som)somStop=somTiros(2);ui.suspT=setTimeout(rev,2000)}
+function resultado(nm,cab,linhas,bom){sheet(`<div class="inner"><p class="mute small" style="margin:0">${esc(nm)}</p><h2 style="margin:4px 0 8px;color:${bom?'var(--good,#2e9e5b)':'var(--bad,#c8322b)'}">${esc(cab)}</h2>${linhas.map(l=>`<p style="margin:4px 0">${l}</p>`).join('')}<button class="btn pri" data-a="fechar" data-focus style="width:100%;margin-top:14px">Continuar</button></div>`)}
+function abrirTela(){
+ if(ui.tela==='termo')return sheet(`<div class="inner"><div class="hero" aria-hidden="true"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="dobra" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".09"/><stop offset=".14" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#000" stop-opacity=".08"/><stop offset=".47" stop-color="#fff" stop-opacity=".2"/><stop offset=".63" stop-color="#000" stop-opacity=".07"/><stop offset=".8" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".09"/></linearGradient><linearGradient id="luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><rect width="200" height="100" fill="#fff"/><rect x="200" width="200" height="100" fill="#1b8ea5"/><rect y="100" width="200" height="100" fill="#1b8ea5"/><rect x="200" y="100" width="200" height="100" fill="#fff"/><g class="wave" style="mix-blend-mode:multiply"><rect x="-60" width="520" height="200" fill="url(#dobra)"/></g><rect width="400" height="200" fill="url(#luz)"/></svg></div><h1>Combate Fluminense</h1><p class="mute" style="margin:8px 0 0">Estratégia por turnos no mapa real das favelas do estado do Rio de Janeiro. Versão de testes.</p><h3 style="margin-top:18px">Termo de ciência</h3><p class="termo">${esc(TERMO)}</p><label class="chk"><input type="checkbox" id="aceite" ${ui.aceito?'checked':''}> Li e estou ciente de que se trata de uma simulação, sem apologia ao crime.</label><button class="btn pri" data-a="aceitar" style="width:100%" ${ui.aceito?'':'disabled'} id="btnAceite">Continuar</button></div>`,true);
+ if(ui.tela==='escolha'){const sv=lsGet(SAVE);const cards=['cv','tcp','ada','mil','pm','pcc','eu'].map(e=>{const T=ENT[e];return`<button class="card" data-a="escolher" data-e="${e}" aria-pressed="${ui.escolha===e}"><span class="dot" style="background:${e==='eu'?esc(ui.custom.cor):T.cor};color:${T.tinta}">${e==='eu'?'+':T.sigla}</span><b>${e==='eu'?'Criar seu próprio ente':T.nome}</b><p>${esc(T.desc)}</p></button>`}).join('');
+  const vcards=VERS_ORD.filter(v=>RAW.vers[v]).map(v=>{const X=RAW.vers[v],I=infoVersao(v);const bar=['cv','tcp','ada','mil','neu'].filter(k=>I.c[k]).map(k=>`<span style="flex:${I.c[k]};background:${k==='neu'?'var(--neu)':ENT[k].cor}"></span>`).join('');
+   return`<button class="card vcard" data-a="versao" data-v="${v}" aria-pressed="${VER===v}" style="grid-template-columns:1fr"><b>${esc(X.nome)}</b><p style="grid-column:1">${esc(X.desc)}</p>
+   <p style="grid-column:1" class="small"><b>${fmt(I.n)}</b> territórios · ${(I.pop/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi de moradores · ${I.nc} corredores · ${I.via} perto de via expressa</p>
+   <span class="vbar" style="grid-column:1">${bar}</span><p style="grid-column:1" class="small mute">${['cv','tcp','ada','mil'].map(k=>`${ENT[k].sigla} ${I.c[k]}`).join(' · ')}${I.c.neu?` · sem domínio ${I.c.neu}`:''}</p></button>`}).join('');
+  const svOk=sv&&!sv.fim&&sv.ver&&RAW.vers[sv.ver];
+  return sheet(`<div class="inner"><div class="brandline"><span class="flagmark" aria-hidden="true"></span>Combate Fluminense</div><h2>Escolha o mapa</h2><p class="mute small">A partida é a mesma em todas as versões. O que muda é o tamanho do mapa, a quantidade de territórios e os corredores entre eles.</p><div class="cards">${vcards}</div>
+  <h2 style="margin-top:18px">Escolha seu lado</h2><p class="mute small">As outras forças são controladas pelo computador.</p><div class="cards">${cards}</div>
+  <div class="kv" style="margin-top:12px"><small>Modo de jogo</small><div class="seg" role="group" aria-label="Modo de jogo" style="margin:8px 0 6px"><button data-a="modoOpt" data-v="padrao" aria-pressed="${ui.modoJogo!=='total'}">Padrão</button><button data-a="modoOpt" data-v="total" aria-pressed="${ui.modoJogo==='total'}">Domínio total</button></div><div class="small mute">${ui.modoJogo==='total'?'Sem prazo. Só vence quem controlar 100% dos territórios do mapa. Jogando de PM, vence quando nenhuma favela seguir sob domínio armado. Tem conquistas próprias.':'Vence quem chegar à meta de população das favelas, ou quem terminar 5 anos em primeiro.'}</div></div>
+  <div class="kv" style="margin-top:12px"><small>PCC na disputa</small>${ui.escolha==='pcc'?'<div class="small" style="margin-top:4px">Você joga de PCC, então ele entra na disputa.</div>':`<div class="seg" role="group" aria-label="PCC na disputa" style="margin:8px 0 6px"><button data-a="pccOpt" data-v="1" aria-pressed="${ui.comPCC!==false}">Sim</button><button data-a="pccOpt" data-v="0" aria-pressed="${ui.comPCC===false}">Não</button></div><div class="small mute">O PCC tem presença pequena no Rio. Escolha Não para jogar só com os grupos já estabelecidos no estado.</div>`}</div>
+  <div class="row"><button class="btn pri" data-a="comecar">${ui.escolha==='eu'?'Criar ente':'Começar'}</button>${svOk?`<button class="btn" data-a="continuar">Continuar partida (${esc(RAW.vers[sv.ver].nome)}${sv.modo==='total'?', Domínio total':''}, ${esc(mesAno(sv.t))})</button>`:''}</div>
+  <p class="note" style="margin-top:12px">${ui.aceito?'Termo de ciência aceito.':''} Fontes: desenhos e domínio inicial do mapa colaborativo "[UTILIDADE PÚBLICA] Mapa das Facções RJ"; população da capital estimada com os limites de favelas do IPP/Data.Rio; base cartográfica do Mapa Oficial do Estado do Rio de Janeiro 2025 (CEPERJ). Traçado da Transolímpica aproximado.</p></div>`,true)}
+ if(ui.tela==='criar'){const c=ui.custom;return sheet(`<div class="inner"><h2>Criar ente</h2><p class="mute small">Começa com uma única favela, que vira o seu QG.</p>
+  <label for="nomeEnte" style="display:block;margin:14px 0 6px;font-weight:600">Nome</label><input type="text" id="nomeEnte" maxlength="28" value="${esc(c.nome)}" placeholder="Ex.: Coletivo da Serra" data-focus>
+  <div style="margin:14px 0 6px;font-weight:600">Cor</div><div class="sw">${CORES_EU.map(k=>`<button data-a="cor" data-c="${k}" style="background:${k}" aria-pressed="${c.cor===k}" aria-label="Cor ${k}"></button>`).join('')}</div>
+  <div style="margin:14px 0 6px;font-weight:600">Perfil</div><div class="cards" style="margin-top:0">${Object.entries(PERFIS).map(([k,v])=>`<button class="card" data-a="perfil" data-p="${k}" aria-pressed="${c.perfil===k}" style="grid-template-columns:1fr"><b>${v.nome}</b><p style="grid-column:1">${v.desc}</p></button>`).join('')}</div>
+  <div class="row"><button class="btn" data-a="voltaEscolha">Voltar</button><button class="btn pri" data-a="escolherFav">Escolher favela inicial no mapa</button></div></div>`,true)}
+ if(ui.tela==='painel')return abrirPainel();
+ if(ui.tela==='diplo')return abrirDiplo();
+ if(ui.tela==='menu')return sheet(`<div class="inner"><div class="brandline"><span class="flagmark" aria-hidden="true"></span>Combate Fluminense</div><h2>Menu</h2><div style="display:grid;gap:8px;margin-top:14px"><button class="btn" data-a="fechar" data-focus>Voltar ao mapa</button><button class="btn" data-a="comojogar">Como jogar</button><button class="btn" data-a="conquistas">Conquistas</button><button class="btn" data-a="regras">Regras</button><button class="btn" data-a="tglSom">Som dos confrontos: ${prefSom().som?'ligado':'desligado'}</button><button class="btn" data-a="tglSusp">Suspense de 2 segundos: ${prefSom().susp?'ligado':'desligado'}</button><button class="btn" data-a="editor">Editor do mapa</button><button class="btn" data-a="log">Histórico</button><button class="btn" data-a="termo">Termo de ciência</button><button class="btn" data-a="novo">Novo jogo</button></div></div>`);
+ if(ui.tela==='conquistas'){const v=ui.cqv||VER,r=cqReg(),X=RAW.vers[v],md=ui.cqm||'geral',LQ=CQ.filter(c=>(c.modo==='total')===(md==='total'));const tot=LQ.length,feitas=LQ.filter(c=>r.v[v][c.id]).length;
+  const tabs=VK.filter(k=>RAW.vers[k]).map(k=>`<button data-a="cqv" data-v="${k}" aria-pressed="${k===v}">${esc(RAW.vers[k].nome.replace(' · ',' '))}</button>`).join('');
+  const sec=Object.entries(TIERS).map(([t,T])=>{const L=LQ.filter(c=>c.t===t);if(!L.length)return'';return`<h3 style="margin-top:16px">${T.n} <span class="mute small">· ${T.d}</span></h3>`+L.map(c=>{const ok=r.v[v][c.id],x=cqX(c,v);const viva=S&&!S.fim&&v===VER&&!ok&&c.pr&&x&&!(c.modo==='total'&&S.modo!=='total')&&!(c.so&&S.player!==c.so)&&!(c.exc&&S.player===c.exc);let pv=0;if(viva){try{pv=Math.min(x,c.pr())}catch(e){}}
+   return`<div class="kv" style="margin-top:8px;${ok?'':'opacity:.92'}"><small>${ok?'✓ Desbloqueada':'Bloqueada'}${c.so?` · só jogando de ${c.so==='pm'?'PM':'ente próprio'}`:''}${c.exc?' · não vale para a PM':''}${c.geral?' · vale para todas as versões':''}</small><b class="cqn">${esc(c.n(v))}</b><div class="small" style="margin-top:2px">${esc(c.d(x,v))}</div>${ok?`<div class="note">Em ${esc(ok.em)}, jogando de ${esc(entNome(ok.ent))}.</div>`:viva?`<div class="small mute" style="margin-top:4px">Nesta partida: ${pv} de ${x}</div>${meter(pv/x*100,'var(--ink)')}`:''}</div>`}).join('')}).join('');
+  return sheet(`<div class="inner"><h2>Conquistas</h2><div class="seg" role="group" aria-label="Modo" style="margin:10px 0 6px"><button data-a="cqm" data-v="geral" aria-pressed="${md!=='total'}">Gerais</button><button data-a="cqm" data-v="total" aria-pressed="${md==='total'}">Domínio total</button></div><p class="mute small">${md==='total'?'Só valem em partidas no modo Domínio total. As metas são proporcionais ao que faltava conquistar.':'Valem nos dois modos. Cada versão do mapa tem suas próprias metas, porque o número de territórios muda.'} ${feitas} de ${tot} desbloqueadas em ${esc(X.nome)}.</p><div class="seg" role="group" aria-label="Versão do mapa" style="margin:6px 0 10px">${tabs}</div>${sec}<button class="btn" data-a="fechar" style="width:100%;margin-top:16px">Voltar</button></div>`)}
+ if(ui.tela==='comojogar')return sheet(`<div class="inner"><h2>Como jogar</h2><p class="mute small">Estratégia por turnos: cada turno é um mês, a partir de janeiro de 2027. No modo padrão a partida dura até 5 anos; no Domínio total não há prazo.</p><ol class="como">
+  <li><b>Objetivo.</b> Facções e ente próprio vencem ao chegar à meta de população das favelas (aparece no Painel). A PM vence quando o domínio armado cai para 45% da população das favelas, com aprovação de 55 ou mais. Se ninguém chegar lá, vence quem terminar os 5 anos em primeiro. No modo Domínio total, só vence quem controlar 100% dos territórios (para a PM, nenhuma favela sob domínio armado).</li>
+  <li><b>Ações do mês.</b> As bolinhas no topo são suas ações. Só gastam ação os ataques (incluindo operações e ocupações da PM), mover efetivo e remanejar tropas. Investir, recrutar e as compras do Painel custam apenas dinheiro. Encerrar o mês passa a vez: os outros grupos agem, a renda entra e as ações voltam.</li>
+  <li><b>Atacar.</b> Toque numa favela vizinha às suas e em Atacar. O jogo sugere quantos enviar para cerca de 65% de chance. Cada favela só pode ser atacada uma vez por mês. Favela tomada fica 2 meses em disputa, sem render.</li>
+  <li><b>Sem divisa.</b> Dá para mobilizar efetivo de qualquer favela sua contra uma área distante, mas isso gasta o mês todo e deixa a favela de origem 40% mais fraca por 2 meses.</li>
+  <li><b>Investir.</b> Em cada favela sua: radinho (defesa), avião (renda), armamento e equipamento (ataque e defesa), homens de combate (efetivo) e bônus à tropa (lealdade). Tudo se perde se a favela for tomada.</li>
+  <li><b>Apoio e lealdade.</b> Apoio baixo derruba a renda e pode levar os moradores a rejeitar o grupo. Lealdade baixa pode causar golpe interno, e a tropa abandona o grupo.</li>
+  <li><b>Diplomacia.</b> Trégua e aliança impedem ataques entre as partes enquanto valerem. Cada par de grupos tem um nível de relação, que muda com ataques e acordos.</li>
+  <li><b>PM.</b> Começa com o Morro Tavares Bastos, sede do BOPE. Faz operações (enfraquecem o dono sem tomar), ocupações (tomam a área) e, a cada 4 meses, uma ocupação garantida com o BOPE. Recebe verba do Estado e metade da renda das áreas ocupadas. Arrego dá dinheiro e derruba a aprovação; manter ocupações sobe a aprovação aos poucos.</li>
+  <li><b>Mapa.</b> Arraste para mover e use dois dedos ou os botões + e − para ampliar. Toque numa favela para ver dados e ações.</li></ol>
+  <button class="btn pri" data-a="fechar" data-focus style="width:100%;margin-top:14px">Entendi</button></div>`);
+ if(ui.tela==='regras')return sheet(`<div class="inner"><h2>Regras</h2><ul style="padding-left:20px">
+  <li><b>Turno:</b> cada turno é um mês. No modo padrão, a partida dura 5 anos (${DURACAO} meses).</li>
+  <li><b>Domínio total:</b> modo sem prazo em que só se vence controlando 100% dos territórios do mapa. Jogando de PM, a vitória vem quando nenhuma favela seguir sob domínio armado. Derrotas continuam valendo. Tem conquistas próprias, na aba Domínio total.</li>
+  <li><b>Fatores:</b> dinheiro (caixa), efetivo, armamento, apoio dos moradores e influência (lobby). A PM também tem aprovação.</li>
+  <li><b>Dinheiro:</b> valores em reais. Cada morador de um território rende cerca de R$ 50 por mês a quem o domina (a milícia tira mais, pela extorsão), ajustado por importância, marcadores e apoio. A escala foi calibrada por estimativas públicas de faturamento de facções e milícias no Rio; nas versões menores, cada território rende proporcionalmente mais.</li>
+  <li><b>Investir na favela:</b> radinho (olheiros, defesa barata e pequena), avião (mais venda, mais renda e mais pressão policial), homens de combate (efetivo), armamento (mais ataque) e equipamento (mais defesa). Cada um vai até o nível 3 e se perde se a favela for tomada.</li>
+  <li><b>Lealdade:</b> cada favela tem a lealdade da tropa ao dono. Lealdade baixa enfraquece ataque e defesa e, abaixo de 30, pode haver golpe: a área se separa ou passa para quem comprou a tropa. Área recém-tomada começa com lealdade 45. O bônus à tropa sobe a lealdade.</li>
+  <li><b>Comprar desertores (quem quer trocar de lado):</b> só quando você está vencendo a guerra contra o dono (mais vitórias recentes). Parte da tropa inimiga sai e metade vem para você, mas se você tomar essa favela a lealdade começa em 25.</li>
+  <li><b>Atacar sem divisa:</b> dá para mobilizar o efetivo de qualquer favela sua contra qualquer alvo. Isso gasta todas as ações do mês, e a favela de origem fica mobilizada por 2 meses, com defesa 40% menor.</li>
+  <li><b>Relações:</b> cada par de entes tem uma relação de −100 a 100, que cai com ataques e sobe com tréguas e ações conjuntas. Aliança exige relação 30 ou mais. A aliança pontual paga um parceiro para entrar com tropa num único ataque.</li>
+  <li><b>Polícia por região:</b> a PM tem mais efetivo e mais força na capital do que na região metropolitana e no interior.</li>
+  <li><b>Importância e relevância:</b> calculadas para cada território a partir da população, das vias expressas, da orla, da distância a centros de comércio, do relevo e da divisa com rivais.</li>
+  <li><b>PCC:</b> antes de começar, quem joga com outro lado pode deixar o PCC fora da disputa, para manter só os grupos já estabelecidos no Rio. Quem escolhe o PCC joga com ele normalmente.</li>
+  <li><b>Ritmo:</b> cada grupo pode atacar cada favela uma vez por mês. O BOPE (só para a PM) garante uma ocupação a cada 4 meses.</li>
+  <li><b>Conquistas:</b> 37 metas em quatro níveis (Pé na areia, Subida do morro, Pão de Açúcar e Cristo Redentor), com números próprios para cada versão do mapa; 7 delas só valem no modo Domínio total. Ficam salvas neste aparelho e aparecem no Menu.</li>
+  <li><b>Ações:</b> cada mês você tem de 5 a 8 ações (bolinhas no topo), conforme o tamanho do seu território. Só gastam ação atacar (incluindo mobilizar, aliança pontual, operação conjunta, negociar do PCC e as operações, ocupações e BOPE da PM), mover efetivo e remanejar tropas para a linha de frente. O resto custa apenas dinheiro.</li>
+  <li><b>Divisa:</b> você só ataca favelas vizinhas às suas. Corredores (vias expressas, linhas tracejadas) ligam regiões distantes. A PM e o PCC agem em qualquer lugar.</li>
+  <li><b>QG:</b> defesa 2,5× maior, recrutamento mais barato e renda maior. Perder o QG custa caixa e armamento; dá para refundar depois de 3 meses.</li>
+  <li><b>Área em disputa:</b> favela recém-tomada fica 2 meses sem render e mais fraca na defesa.</li>
+  <li><b>Apoio:</b> abaixo de 30 a renda cai pela metade; abaixo de 15 há revoltas; abaixo de 8 a favela pode ficar sem domínio.</li>
+  <li><b>Pressão:</b> todo confronto aumenta a pressão local e nas vizinhas. Pressão alta derruba o apoio e atrai operações.</li>
+  <li><b>Versões do mapa:</b> só a cidade do Rio ou o estado inteiro, cada um em versão detalhada ou reduzida. As regras são as mesmas em todas; nas versões menores cada território rende e guarda mais efetivo, para que a economia total seja equivalente.</li>
+  <li><b>Importância e marcadores:</b> cada território tem nota de 1 a 5 e marcadores (via expressa, porto ou orla, fronteira, morro estratégico, centro econômico) que mudam renda, defesa e o interesse dos rivais.</li>
+  <li><b>Neblina:</b> você só vê o efetivo exato das suas favelas e das vizinhas.</li>
+  <li><b>Clima político:</b> vai de moderado a linha-dura, muda com a violência e com as eleições, e altera a verba e o foco da PM.</li>
+  <li><b>Vitória:</b> facções e ente próprio vencem com 55% da população das favelas. Quem já começa perto disso precisa subir 10 pontos sobre a fatia inicial (meta máxima de 75%); a meta aparece no painel. Milícia também vence com 25% + caixa 6.000 + influência 85. PCC também vence com 10% + caixa 8.000 + influência 95. PM vence com domínio armado em até 45% e aprovação 55. No fim do prazo vence o melhor placar.</li></ul><button class="btn" data-a="fechar" style="width:100%">Voltar</button></div>`);
+ if(ui.tela==='log')return sheet(`<div class="inner"><h2>Histórico</h2>${logHTML(S?S.log.slice(-80).reverse():[])}<button class="btn" data-a="fechar" style="width:100%;margin-top:12px">Voltar</button></div>`);
+ if(ui.tela==='resumo'){const r=S.resumo,P=S.player,pn=entNome(P);const comigo=r.filter(l=>l.e===P||l.m.includes(pn)||(P!=='neu'&&l.m.includes(' '+entSigla(P)+' ')));const ev=r.filter(l=>!comigo.includes(l)&&(l.e===null||l.m.startsWith('Evento')||l.m.includes('Eleições')||l.m.includes('QG')||l.m.includes('Retaliação')||l.m.includes('sem nenhuma')));const resto=r.length-comigo.length-ev.length;
+  const tab=(S.delta||[]).filter(([e,n,d])=>S.E[e]||e==='neu').map(([e,n,d])=>`<tr><td><span class="dot" style="background:${esc(entCor(e))};width:10px;height:10px"></span> ${esc(e==='neu'?'Sem domínio':entSigla(e))}</td><td class="n">${n}</td><td class="n">${d>0?'+'+d:d===0?'—':'−'+(-d)}</td></tr>`).join('');
+  return sheet(`<div class="inner"><h2>${esc(mesAno(S.t))}</h2><p class="mute small">O que mudou enquanto as outras forças jogavam.</p><table style="margin:10px 0"><thead><tr><th>Ente</th><th class="n">Favelas</th><th class="n">No mês</th></tr></thead><tbody>${tab}</tbody></table>${comigo.length?'<h3>Com você</h3>'+logHTML(comigo):'<p class="small">Ninguém mexeu nas suas favelas este mês.</p>'}${ev.length?'<h3 style="margin-top:12px">Eventos</h3>'+logHTML(ev):''}${resto?`<details style="margin-top:10px"><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Outros ${resto} confrontos e negociações na cidade</summary>${logHTML(r.filter(l=>!comigo.includes(l)&&!ev.includes(l)))}</details>`:''}<button class="btn pri" data-a="fechar" style="width:100%;margin-top:12px" data-focus>${S.fim?'Ver resultado':'Seguir'}</button></div>`)}
+ if(ui.tela==='fim'){const f=S.fim,pl=placar();return sheet(`<div class="inner"><h1>${f.v?'Vitória':'Fim de jogo'}</h1><p>${esc(f.m)}</p><table><thead><tr><th>Ente</th><th class="n">Placar</th></tr></thead><tbody>${pl.map(x=>`<tr><td><span class="dot" style="background:${esc(entCor(x.e))};width:10px;height:10px"></span> ${esc(entNome(x.e))}</td><td class="n">${Math.round(x.s)}</td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:14px"><button class="btn" data-a="fechar">Ver o mapa</button><button class="btn pri" data-a="novo">Novo jogo</button></div></div>`)}
+}
+function abrirPainel(){const P=S.player,E=S.E[P],st=stats();const pm=P==='pm';
+ const clima=S.clima>25?'Linha-dura':S.clima<-25?'Moderado':'Neutro';
+ let h=`<div class="inner"><h2>${esc(entNome(P))}</h2><div class="grid">
+ <div class="kv"><small>Caixa</small><b>${money(E.caixa)}</b></div><div class="kv"><small>Renda/mês</small><b>${money(E.ultRenda||0)}</b></div><div class="kv"><small>Custos/mês</small><b>${money(E.ultCusto||0)}</b></div>
+ <div class="kv"><small>${pm?'Efetivo disponível':'Efetivo total'}</small><b>${fmt(pm?E.pool:own(P).reduce((s,i)=>s+S.ef[i],0))}</b></div><div class="kv"><small>Armamento</small><b>${E.armas.toFixed(2)}×</b></div><div class="kv"><small>Influência</small><b>${Math.round(E.inf)}</b>${meter(E.inf,'var(--ink)')}</div>
+ ${pm?`<div class="kv"><small>Aprovação</small><b>${Math.round(E.aprov)}</b>${meter(E.aprov,apCor(E.aprov))}</div>${S.modo==='total'?`<div class="kv"><small>Sob domínio armado · meta 0</small><b>${fmt(armadoN())}</b></div>`:''}`:`<div class="kv">${S.modo==='total'?(P==='pm'?`<small>Sob domínio armado · meta 0</small><b>${fmt(armadoN())}</b>`:`<small>Territórios · meta ${fmt(N)}</small><b>${fmt(own(P).length)}</b>`):`<small>Favelas</small><b>${st.fav[P]}</b>`}</div><div class="kv"><small>População${P!=='pm'&&S.modo!=='total'?' · meta '+Math.round((S.alvo||.55)*100)+'%':''}</small><b>${Math.round(st.pop[P]/st.tot*100)}%</b></div>`}
+ <div class="kv"><small>Clima político</small><b>${clima}</b><div class="meter"><i style="width:${(S.clima+100)/2}%;background:var(--mute)"></i></div></div>
+ <div class="kv"><small>QG</small><b style="font-size:16px">${E.qg>=0?esc(nome(E.qg)):pm?'Centro':'sem QG'}</b></div></div>`;
+ const dis=c=>E.caixa<c||S.fim?'disabled':'';const x2=x=>'×'+x.toFixed(2).replace('.',',');
+ const card=(t,d,btn)=>`<div class="kv" style="margin-top:8px"><small>${t}</small><div class="small" style="margin:2px 0 6px">${d}</div>${btn}</div>`;
+ h+=`<h3>Ações gerais</h3><p class="note" style="margin-top:4px">Só remanejar tropas gasta ação (você tem ${S.acoes} neste mês). O resto custa apenas dinheiro.</p>`;
+ if(!pm){const fr=fronteira(P),pv=reorganizar(P,true),sg=previaSocial(P);
+  h+=card('Contratar para a linha de frente',fr.length?`Novos homens vão para as ${fr.length} favelas suas que fazem divisa com rivais, com mais gente onde a ameaça é maior.`:'Nenhuma favela sua faz divisa com rivais agora.',`<button class="btn sm" data-a="refFront" ${E.caixa<100||S.fim||!fr.length?'disabled':''}>Escolher valor</button>`);
+  h+=card('Remanejar tropas para a linha de frente',pv?`${fmt(pv)} homens das favelas sem vizinho rival avançam uma favela em direção à divisa. Cada favela fica com pelo menos 2. Não custa dinheiro.`:'Nenhuma favela longe da divisa tem efetivo sobrando para remanejar.',`<button class="btn sm" data-a="reorg" ${S.acoes<1||S.fim||!pv?'disabled':''}>Remanejar · 1 ação</button>`);
+  h+=card('Ação social onde o apoio está baixo',sg.k?`+8 de apoio em ${sg.k} ${sg.k>1?'favelas':'favela'} com apoio abaixo de 50${sg.falta?` (o caixa cobre ${sg.k} de ${sg.k+sg.falta})`:''}. Apoio maior protege a renda e evita rejeição dos moradores.`:sg.falta?`O caixa não cobre nenhuma das ${sg.falta} favelas com apoio abaixo de 50.`:'Nenhuma favela sua está com apoio abaixo de 50.',`<button class="btn sm" data-a="socGeral" ${!sg.k||S.fim?'disabled':''}>${sg.k?'Fazer · '+money(sg.g):'Nada a fazer'}</button>`)}
+ else{const ar=arrecPM();h+=card('Recrutar agentes',`+20 agentes no contingente da PM (hoje ${fmt(E.pool)}).`,`<button class="btn sm" data-a="pmRec" ${dis(60)}>Recrutar · ${money(60)}</button>`);
+  h+=`<p class="note">Verba do mês: ${money(E.ultRenda||renda('pm'))}, somando o orçamento do Estado (cresce com clima, aprovação e influência) e ${money(ar)} de arrecadação nas áreas ocupadas: metade do que cada favela rendia, em impostos e taxas que antes não chegavam. Ocupações mantidas por mais de um mês sobem a aprovação${E.ganhoOcup?` (+${String(+E.ganhoOcup.toFixed(1)).replace('.',',')} no último mês)`:''}; arrego derruba 5 pontos.</p>`}
+ h+=card('Lobby',`+5 de influência (de ${Math.round(E.inf)} para ${Math.min(100,Math.round(E.inf)+5)}). Influência destrava acordos, alianças e ocupações.`,`<button class="btn sm" data-a="lobby" ${dis(custoLobby(P))||(E.inf>=100?'disabled':'')}>Fazer · ${money(custoLobby(P))}</button>`);
+ h+=card('Armamento geral',`Poder de fogo de todas as suas favelas: ${x2(E.armas)} → ${x2(Math.min(2.6,E.armas+.05))}, no ataque e na defesa.`,`<button class="btn sm" data-a="armar" ${dis(custoArmas(P))||(E.armas>=2.6?'disabled':'')}>Comprar · ${money(custoArmas(P))}</button>`);
+ if(P==='cv')h+=card('Acerto com a corrupção','Por 3 meses, a PM evita suas favelas com pressão abaixo de 70. Fica mais barato com clima político moderado.',`<button class="btn sm" data-a="acerto" ${dis(custoAcerto())||(E.acerto>0?'disabled':'')}>${E.acerto>0?`Acerto ativo (${E.acerto})`:'Fazer · '+money(custoAcerto())}</button>`);
+ if(P==='pcc')h+=card('Lavagem',`Lava 30% do caixa (${money(E.caixa*.3)}). O valor volta no mês seguinte com 22% a mais (mais com influência alta), com 10% de risco de investigação.`,`<button class="btn sm" data-a="lavagem" ${E.lav>0||E.caixa<100||S.fim?'disabled':''}>${E.lav>0?`Lavagem em curso: ${money(E.lav)}`:'Lavar'}</button>`);
+ h+=`<h3 style="margin-top:14px">Classificação</h3><table><thead><tr><th>Ente</th><th class="n">Favelas</th><th class="n">Pop.</th><th class="n">Infl.</th></tr></thead><tbody>${ORDEM.filter(e=>S.E[e]).map(e=>`<tr><td><span class="dot" style="background:${esc(entCor(e))};width:10px;height:10px"></span> ${esc(entSigla(e))}${S.E[e].vivo||e==='pm'||e==='pcc'?'':' (fora)'}</td><td class="n">${st.fav[e]}</td><td class="n">${Math.round(st.pop[e]/st.tot*100)}%</td><td class="n">${Math.round(S.E[e].inf)}</td></tr>`).join('')}</tbody></table>
+ <button class="btn" data-a="fechar" style="width:100%;margin-top:14px">Voltar ao mapa</button></div>`;
+ sheet(h)}
+function abrirDiplo(){const P=S.player,E=S.E[P];
+ if(P==='pm'){sheet(`<div class="inner"><h2>Diplomacia</h2><p>A PM não faz acordos com facções. A Milícia pode pedir operações conjuntas, e o arrego aparece nas ações de cada favela.</p><button class="btn" data-a="fechar" style="width:100%">Voltar</button></div>`);return}
+ const rows=ARMED.filter(e=>e!==P&&S.E[e]&&(S.E[e].vivo||e==='pcc')).map(e=>{const al=E.aliados.includes(e),tr=E.treg[e]||0;const st=al?'Aliado':tr?`Trégua (${tr} meses)`:'Sem acordo';
+  const rv=rel(P,e);return`<tr><td><span class="dot" style="background:${esc(entCor(e))};width:10px;height:10px"></span> ${esc(entNome(e))}<div class="note">${st} · relação ${rv} (${relRotulo(rv)})</div>${meter((rv+100)/2,rv>=30?'var(--good,#2e9e5b)':rv>-30?'var(--mute)':'var(--bad,#c8322b)')}</td><td style="text-align:right">${al||tr?`<button class="btn sm" data-a="romper" data-e="${e}" ${S.fim?'disabled':''}>Romper</button>`:`<button class="btn sm" data-a="tregua" data-e="${e}" ${E.inf<8||S.fim?'disabled':''}>Trégua</button> <button class="btn sm" data-a="alianca" data-e="${e}" ${E.inf<(P==='tcp'?8:15)||S.fim?'disabled':''}>Aliança</button>`}</td></tr>`}).join('');
+ sheet(`<div class="inner"><h2>Diplomacia</h2><p class="mute small">Trégua custa 8 de influência e dura 6 meses. Aliança custa 15 (8 para o TCP) e soma força nos ataques de aliados vizinhos. Romper custa 10 de influência. Sua influência: ${Math.round(E.inf)}.</p><p class="mute small">A relação vai de −100 a 100: cai quando há ataques e sobe com tréguas, alianças e ataques feitos juntos. Aliança exige relação de pelo menos 30. Para uma aliança pontual, toque na favela que quer atacar.</p><table><tbody>${rows}</tbody></table><button class="btn" data-a="fechar" style="width:100%;margin-top:14px">Voltar</button></div>`)}
+function abrirAtaque(i,tipo){const P=S.player;
+ if(tipo==='bope'){ui.atk={i,tipo,n:0};const c=custoBope(i);return sheet(`<div class="inner"><h2>BOPE em ${esc(nome(i))}</h2><p class="mute small">O Batalhão de Operações Policiais Especiais ocupa a área com vitória garantida. Depois, até ${U(10)} agentes do contingente ficam de guarnição.</p><div class="grid"><div class="kv"><small>Chance de ocupar</small><b>100%</b></div><div class="kv"><small>Custo</small><b>${money(c)} · 1 ação</b></div></div><p class="note">Depois de usado, o BOPE só volta em 4 meses.</p><div class="row"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="confirmaAtk" data-focus>Confirmar</button></div></div>`)}const sp=tipo==='op'||tipo==='ocup'?Math.min(S.E.pm.pool,U(150),pmCap(i)):tipo==='mob'?S.ef[ui.mobSrc]-1:tipo==='parc'?sobra(P,i):sobra(P,i);if(sp<1){toast('Sem efetivo disponível.');return}
+ const pm=tipo==='op'||tipo==='ocup';const ua=pm?unitAtk('pm')*pmFor(i):unitAtk(P)*(tipo==='mob'?fatorAtk([ui.mobSrc])*(dist2(ui.mobSrc,i)>2.25e8?.9:1):bonusAliado(P,i,1)*fatorAtk(fontes(P,i)));const ch=n=>{let w=0;for(let k=0;k<120;k++)if(luta(n+(tipo==='parc'&&ui.parc?ui.parc.m:0),S.ef[i],ua,unitDef(i))[1]===0)w++;return w/120};
+ let def=sp;const st=Math.max(1,Math.ceil(sp/40));for(let n=1;n<=sp;n+=st)if(ch(n)>=.65){def=n;break}ui.atk={i,tipo,n:def};
+ const tit={atk:`Atacar ${nome(i)}`,joint:`Operação conjunta em ${nome(i)}`,op:`Operação em ${nome(i)}`,ocup:`Ocupar ${nome(i)}`,mob:`Ataque mobilizado a ${nome(i)}`,parc:`Aliança pontual em ${nome(i)}`}[tipo];
+ const fs=tipo==='op'||tipo==='ocup'?[]:tipo==='mob'?[ui.mobSrc]:fontes(P,i);
+ sheet(`<div class="inner"><h2>${esc(tit)}</h2><p class="mute small">${fs.length?'Sai de: '+esc(fs.map(nome).join(', ')):'Efetivo disponível da PM: '+fmt(S.E.pm.pool)}. Defensor: ${esc(S.dono[i]==='neu'?'grupo local':entNome(S.dono[i]))}, efetivo ${visivel(i)||tipo==='op'||tipo==='ocup'?S.ef[i]:'~'+estim(i)}.</p>
+ <label for="qtd" style="font-weight:600">Enviar <output id="qtdOut">${def}</output> de ${sp}</label><input type="range" id="qtd" min="1" max="${sp}" value="${def}">
+ <div class="grid"><div class="kv"><small>${tipo==='op'?'Chance de desarticular':'Chance de vencer'}</small><b id="chance">—</b></div><div class="kv"><small>Custo</small><b id="custoAtk">${tipo==='op'?money(custoOp(def)):tipo==='ocup'?money(custoOcup(i)):tipo==='joint'?money(120)+' · 1 ação':tipo==='mob'?'O mês todo':tipo==='parc'?money(custoParc(i))+' · 1 ação':'1 ação'}</b></div></div>
+ ${tipo==='joint'?'<p class="note">A PM aceita se o clima político não for moderado demais. Se aceitar, entra com até 25 agentes.</p>':''}${tipo==='mob'?`<p class="note">Mobilizar gasta todas as ações que restam neste mês. ${esc(nome(ui.mobSrc))} fica mobilizada por 2 meses, com defesa 40% menor, e vira alvo fácil de contra-ataque.${dist2(ui.mobSrc,i)>2.25e8?' A distância passa de 15 km: −10% de força.':''}</p>`:''}${tipo==='parc'&&ui.parc?`<p class="note">${esc(entNome(ui.parc.e))} entra com até ${ui.parc.m} de efetivo se aceitar a proposta.</p>`:''}${tipo==='op'||tipo==='ocup'?`<p class="note">Na ${REGN[regiao(i)]} a PM pode mandar até ${pmCap(i)} agentes${regiao(i)==='cap'?'':', com força menor que na capital'}.</p>`:''}${tipo==='op'?'<p class="note">Operação não toma a favela: tira efetivo e armamento do dono. Se o efetivo zerar, a área fica sem domínio. Muitas baixas derrubam a aprovação.</p>':''}
+ <div class="row"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="confirmaAtk" data-focus>Confirmar</button></div></div>`);
+ atualizaChance()}
+function atualizaChance(){const a=ui.atk;if(!a)return;const P=S.player;let c;if(a.tipo==='op'||a.tipo==='ocup'){let w=0;for(let k=0;k<300;k++)if(luta(a.n,S.ef[a.i],unitAtk('pm')*pmFor(a.i),unitDef(a.i))[1]===0)w++;c=w/300}else c=chance(P,a.i,a.n,a.tipo==='joint',a.tipo==='mob'?{src:ui.mobSrc}:a.tipo==='parc'&&ui.parc?{parc:ui.parc}:{});const el=$('#chance');if(el)el.textContent=Math.round(c*100)+'%';const o=$('#qtdOut');if(o)o.textContent=a.n;const ca=$('#custoAtk');if(ca&&a.tipo==='op')ca.textContent=money(custoOp(a.n))}
+function abrirInvestir(i){const P=S.player,E=S.E[P],v=inv(i);const x2=x=>'×'+x.toFixed(2).replace('.',',');
+ const fd=w=>(1+.06*w.r+.05*w.ar+.10*w.eq)*(.8+leal(i)/250)*(S.mob&&S.mob[i]?.6:1),fa=w=>(1+.10*w.ar+.05*w.eq)*(.85+leal(i)*.003);
+ const rd=w=>rendaBase(i)*(1+.12*w.a)*(S.ap[i]<30?.5:1)*ENT[P].renda*(E.qg===i?1.5:1);
+ const efeito=k=>{const l=v[k];if(l>=3)return'Nível máximo.';const w={...v,[k]:l+1};
+  if(k==='r')return`Defesa desta favela: ${x2(fd(v))} → ${x2(fd(w))}.`;
+  if(k==='a'){const g=rd(w)-rd(v),m=Math.max(1,Math.ceil(INV.a.c(i,l)/Math.max(.01,g)));return`Renda desta favela: ${money(rd(v))} → ${money(rd(w))} por mês. Se paga em ${m} ${m>1?'meses':'mês'}. Pressão policial +1,5 por mês.`}
+  if(k==='ar')return`Força dos ataques que saem daqui: ${x2(fa(v))} → ${x2(fa(w))}. Defesa: ${x2(fd(v))} → ${x2(fd(w))}.`;
+  return`Defesa desta favela: ${x2(fd(v))} → ${x2(fd(w))}. Força dos ataques que saem daqui: ${x2(fa(v))} → ${x2(fa(w))}.`};
+ const sem=false;
+ const rows=Object.entries(INV).map(([k,t])=>{const l=v[k],c=l<3?t.c(i,l):0;return`<div class="kv" style="margin-top:8px"><small>${esc(t.n)} · nível ${l}/3</small><div class="small" style="margin:2px 0 2px">${esc(t.d[0].toUpperCase()+t.d.slice(1))}.</div><div class="small" style="margin:0 0 6px"><b style="font:600 14px/1.4 'Fira Sans',system-ui,sans-serif;white-space:normal">${efeito(k)}</b></div><button class="btn sm" data-a="inv" data-k="${k}" data-i="${i}" ${l>=3||E.caixa<c||sem?'disabled':''}>${l>=3?'Nível máximo':'Investir · '+money(c)}</button></div>`}).join('');
+ const cb=custoBonus(i),lv=Math.round(leal(i));
+ sheet(`<div class="inner"><h2>Investir em ${esc(nome(i))}</h2><p class="mute small">Caixa: ${money(E.caixa)}. Investimentos não gastam ação e se perdem se a favela for tomada.</p>${rows}
+ <div class="kv" style="margin-top:8px"><small>Bônus à tropa</small><div class="small" style="margin:2px 0 2px">Pagamento extra a quem segura a favela, uma vez por mês.</div><div class="small" style="margin:0 0 6px"><b style="font:600 14px/1.4 'Fira Sans',system-ui,sans-serif;white-space:normal">Lealdade: ${lv} → ${Math.min(100,lv+15)}.</b></div><button class="btn sm" data-a="bonus" data-i="${i}" ${S.bon[i]===S.t||E.caixa<cb||sem?'disabled':''}>${S.bon[i]===S.t?'Já pago este mês':'Pagar · '+money(cb)}</button></div>
+ <p class="note">Homens de combate (+5 ou +20 de efetivo) ficam nos botões da favela.</p><button class="btn" data-a="fechar" style="width:100%;margin-top:12px">Voltar</button></div>`)}
+function abrirReforco(){const P=S.player,E=S.E[P],fr=fronteira(P),cu=custoRec(P);
+ const ops=[100,400,1000].map(v=>`<button class="btn" data-a="refFrontOk" data-v="${v}" ${E.caixa<v||!fr.length?'disabled':''} style="width:100%;margin-top:8px">${money(v)} · cerca de ${fmt(Math.floor(v/cu))} homens</button>`).join('');
+ sheet(`<div class="inner"><h2>Contratar para a linha de frente</h2><p class="mute small">Os homens contratados vão direto para as ${fr.length} favelas suas que fazem divisa com rivais, com mais gente onde a ameaça é maior. Caixa: ${money(E.caixa)}.</p>${ops}<button class="btn" data-a="fechar" style="width:100%;margin-top:12px">Voltar</button></div>`)}
+function abrirParc(i){const P=S.player,E=S.E[P];const ps=parceiros(P,i);const c=custoParc(i);
+ sheet(`<div class="inner"><h2>Aliança pontual em ${esc(nome(i))}</h2><p class="mute small">Você paga um parceiro para entrar com tropa neste ataque. A favela fica com você. Custa ${money(c)} e 5 de influência, e só é cobrado se o parceiro aceitar. Usa 1 ação.</p>
+ ${ps.map(x=>{const r=rel(P,x);return`<div class="kv" style="margin-top:8px"><small><span class="dot" style="background:${esc(entCor(x))};width:10px;height:10px"></span> ${esc(entNome(x))}</small><div class="small" style="margin:2px 0 6px">Relação ${r} (${relRotulo(r)}) · tropa vizinha disponível ${sobra(x,i)} · chance de aceitar ${Math.round(chanceParc(P,x,i)*100)}%</div><button class="btn sm" data-a="parcEsc" data-e="${x}" data-i="${i}" ${E.caixa<c||E.inf<5?'disabled':''}>Propor</button></div>`}).join('')}
+ <button class="btn" data-a="fechar" style="width:100%;margin-top:12px">Voltar</button></div>`)}
+function abrirMover(de,para){const max=S.ef[de]-1;ui.mov={de,para,n:max};ui.modo=null;renderBanner();sheet(`<div class="inner"><h2>Mover efetivo</h2><p class="mute small">De ${esc(nome(de))} para ${esc(nome(para))}. Custa 1 ação.</p><label for="qtdMov" style="font-weight:600">Mover <output id="movOut">${max}</output> de ${max}</label><input type="range" id="qtdMov" min="1" max="${max}" value="${max}"><div class="row"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="confirmaMov" data-focus>Mover</button></div></div>`)}
+function formTerr(v,titulo,acoes){ui.form={...ui.form,i:v.i,t:[...v.t]};
+ return`<div class="inner"><h2>${esc(titulo)}</h2>${v.info?`<p class="mute small">${v.info}</p>`:''}
+ <label class="f" for="edNome">Nome</label><input type="text" id="edNome" maxlength="80" value="${esc(v.n)}" data-focus>
+ <label class="f" for="edCpx">Complexo ou região</label><input type="text" id="edCpx" maxlength="60" value="${esc(v.x||'')}" placeholder="Ex.: Alemão">
+ <label class="f" for="edDono">Dono no início do jogo</label><select id="edDono">${['cv','tcp','ada','mil','neu'].map(k=>`<option value="${k}" ${v.o===k?'selected':''}>${esc(ENT[k].nome)}</option>`).join('')}</select>
+ <label class="chk" style="margin-top:12px"><input type="checkbox" id="edQG" ${v.qg?'checked':''}> QG do dono escolhido</label>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(10em,1fr))"><div><label class="f" for="edPop">População</label><input type="number" id="edPop" min="0" step="100" inputmode="numeric" value="${Math.round(v.p)}"></div><div><label class="f" for="edDef">Força de defesa (efetivo inicial)</label><input type="number" id="edDef" min="0" step="1" inputmode="numeric" value="${Math.round(v.d*ESC)}"></div></div>
+ <div class="f" style="font-weight:600;margin:4px 0 6px">Importância geográfica</div><div class="seg" role="group" aria-label="Importância de 1 a 5">${[1,2,3,4,5].map(k=>`<button data-a="edImp" data-v="${k}" aria-pressed="${v.i===k}">${k}</button>`).join('')}</div>
+ <div style="font-weight:600;margin:14px 0 6px">Marcadores</div><div class="row">${Object.entries(TAGS).map(([k,t])=>`<button class="btn sm" data-a="edTag" data-v="${k}" aria-pressed="${v.t.includes(k)}" title="${esc(t.d)}">${t.n}</button>`).join('')}</div>
+ <p class="note">Importância 3 é neutra; cada ponto acima ou abaixo muda a renda em 15% e o interesse dos rivais.</p><ul class="note" style="margin:6px 0 0;padding-left:18px">${Object.values(TAGS).map(t=>`<li><b>${t.n}:</b> ${t.s}. ${t.d}.</li>`).join('')}</ul>
+ ${acoes}<p class="note" id="edStatus"></p></div>`}
+function lerForm(){return{n:$('#edNome').value.trim(),x:$('#edCpx').value.trim(),o:$('#edDono').value,qg:$('#edQG').checked,p:Math.max(0,Math.round(+$('#edPop').value||0)),d:Math.max(0,Math.round((+$('#edDef').value||0)/ESC*10)/10),i:ui.form.i,t:[...ui.form.t]}}
+function abrirEditor(i){const f=FV[i];const qa=qgIds();const qgAtual=qa[f.o]===String(f.id);ui.form={kind:'edit',id:String(f.id)};
+ const info=[f.membros?`Junção de ${f.membros.length} áreas`:f.novo?'Território desenhado à mão':f.mb?`Agrupa ${f.mb.length} ${f.mb.length===1?'área':'áreas'} do mapa detalhado · nome original: ${esc(f.n0)}`:`Código ${esc(f.id)} · nome original: ${esc(f.n0)}`,f.k&&f.k.length?'no mapa de referência: '+esc(f.k.join('; ')):'',esc([f.z,f.m!==f.z?f.m:''].filter(Boolean).join(' · '))].filter(Boolean).join(' · ');
+ const ac=`<div class="row" style="margin-top:12px"><button class="btn pri" data-a="salvaEd">Salvar</button><button class="btn" data-a="redesenhar">Redesenhar contorno</button>${f.membros?'<button class="btn" data-a="separar">Desfazer junção</button>':''}${f.ed&&!f.membros&&!f.novo?'<button class="btn" data-a="restaura">Restaurar original</button>':''}<button class="btn" data-a="remover">Remover</button><button class="btn" data-a="fechar">Cancelar</button></div>`;
+ sheet(formTerr({n:f.n,x:f.x,o:f.o,qg:qgAtual,p:f.p,i:f.i||3,t:f.t||[],d:f.d??defPadrao(f.p),info},'Editar território',ac))}
+function encRing(pts){const q=pts.map(([x,y])=>[Math.round(x),Math.round(y)]);const r=[q[0][0],q[0][1]];for(let k=1;k<q.length;k++)r.push(q[k][0]-q[k-1][0],q[k][1]-q[k-1][1]);return[r]}
+function salvarMapa(estrutural,msg){const sel=ui.sel>=0&&FV[ui.sel]?String(FV[ui.sel].id):null;buildWorld();ui.sel=sel!=null&&IDX.has(sel)?IDX.get(sel):-1;
+ if(estrutural&&S){S=null;lsSet(SAVE,null)}
+ const st=$('#edStatus');if(st)st.textContent='Salvando…';
+ return gravaEdicoes().then(w=>{toast((msg?msg+' ':'')+(w==='nuvem'?'Salvo para todos os seus aparelhos.':'Salvo neste aparelho.')+(estrutural?' Vale a partir do próximo jogo.':''));renderTop();renderLegend();renderInfo();renderBanner();draw()})}
+function removidos(){return Object.entries(EDIT.e).filter(([id,e])=>e.del&&BIDX.has(id)).map(([id])=>id)}
+function qgLimpa(ids){for(const k in EDIT.qg)if(ids.includes(String(EDIT.qg[k])))delete EDIT.qg[k]}
+function qgSet(v,id){qgLimpa([id]);if(v.qg&&v.o!=='neu')EDIT.qg[v.o]=id}
+
+/* ================= eventos de UI ================= */
+document.addEventListener('input',ev=>{const t=ev.target;
+ if(t.id==='qtd'&&ui.atk){ui.atk.n=+t.value;atualizaChance()}
+ if(t.id==='qtdMov'&&ui.mov){ui.mov.n=+t.value;$('#movOut').textContent=t.value}
+ if(t.id==='aceite'){ui.aceito=t.checked;$('#btnAceite').disabled=!t.checked}
+ if(t.id==='nomeEnte')ui.custom.nome=t.value});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#veu').hidden&&ui.tela!=='termo'&&ui.tela!=='escolha'&&ui.tela!=='criar'){ui.tela='jogo';fecharSheet()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i!=null?+b.dataset.i:ui.sel;const P=S&&S.player,E=S&&S.E[P];const after=()=>{checaConquistas();salvar();renderTop();renderInfo();renderLegend();draw()};
+ switch(a){
+ case'aceitar':if(!ui.aceito)return;if(S){ui.tela='jogo';fecharSheet()}else{ui.tela='escolha';abrirTela()}break;
+ case'escolher':ui.escolha=b.dataset.e;abrirTela();break;
+ case'versao':{const v=b.dataset.v;if(v!==VER){setVersao(v);S=null;ui.sel=-1;fit();render()}abrirTela();break}
+ case'comecar':if(ui.escolha==='eu'){ui.tela='criar';abrirTela()}else{novoJogo(ui.escolha,'normal',null);ui.tela='jogo';ui.sel=-1;render();abrirRegiao();toast('Bom jogo. Toque numa favela para começar.');if(!lsGet('dominio-rj-tutorial')){lsSet('dominio-rj-tutorial',1);ui.tela='comojogar';abrirTela()}}break;
+ case'continuar':{const sv=lsGet(SAVE);if(sv&&sv.ver&&RAW.vers[sv.ver]&&sv.ver!==VER){setVersao(sv.ver);fit()}if(sv&&sv.ver===VER&&sv.dono&&sv.dono.length===N){S=sv;iniNovos();ui.tela='jogo';ui.sel=-1;render();abrirRegiao()}else toast('Não foi possível carregar a partida.');break}
+ case'cor':ui.custom.cor=b.dataset.c;abrirTela();break;
+ case'perfil':ui.custom.perfil=b.dataset.p;abrirTela();break;
+ case'voltaEscolha':ui.tela='escolha';abrirTela();break;
+ case'modoOpt':ui.modoJogo=b.dataset.v==='total'?'total':'padrao';lsSet('dominio-rj-modo',ui.modoJogo);abrirTela();break;
+ case'pccOpt':ui.comPCC=b.dataset.v==='1';lsSet('dominio-rj-pcc',ui.comPCC?1:0);abrirTela();break;
+ case'escolherFav':{const n=($('#nomeEnte')?.value||'').trim();if(n.length<2){toast('Dê um nome ao seu ente.');return}ui.custom.nome=n;ui.tela='mapa';fecharSheet();ui.modo={tipo:'escolherFav'};ui.custom.fav=-1;S=null;ui.sel=-1;renderTop();renderLegend();renderInfo();renderBanner();fit();break}
+ case'confirmaFav':if(ui.custom.fav<0)return;ui.modo=null;novoJogo('eu','normal',{...ui.custom});ui.tela='jogo';ui.sel=ui.custom.fav;render();focus(ui.sel,.03);break;
+ case'voltaCriar':ui.modo=null;ui.tela='criar';renderBanner();abrirTela();break;
+ case'fechar':if(S&&S.fim&&ui.tela==='resumo'){ui.tela='fim';abrirTela();return}ui.tela='jogo';fecharSheet();renderInfo();break;
+ case'fecharInfo':ui.sel=-1;renderInfo();draw();break;
+ case'menu':ui.tela='menu';abrirTela();break;
+ case'regras':ui.tela='regras';abrirTela();break;
+ case'conquistas':if(S&&!S.fim)checaConquistas();ui.cqv=VER;ui.cqm=S&&S.modo==='total'?'total':'geral';ui.tela='conquistas';abrirTela();break;
+ case'cqm':ui.cqm=b.dataset.v==='total'?'total':'geral';abrirTela();break;
+ case'cqv':ui.cqv=b.dataset.v;abrirTela();break;
+ case'log':ui.tela='log';abrirTela();break;
+ case'termo':ui.tela='termo';abrirTela();break;
+ case'novo':ui.tela='escolha';ui.editor=false;ui.revisar=false;abrirTela();renderBanner();break;
+ case'painel':if(!S)return;ui.tela='painel';abrirTela();break;
+ case'diplo':if(!S)return;ui.tela='diplo';abrirTela();break;
+ case'zin':zoomAt(1.6,V.w/2,V.h/2);break;case'zout':zoomAt(1/1.6,V.w/2,V.h/2);break;case'zfit':fit();break;
+ case'fimMes':{if(!S||S.fim)return;encerrarMes();ui.sel=-1;ui.tela=S.fim?'resumo':'resumo';render();break}
+ case'rec':if(recrutar(P,i,+b.dataset.k))after();break;
+ case'social':if(social(P,i))after();break;
+ case'guarnicao':if(E.pool>=U(5)){const g=U(5);E.pool-=g;S.ef[i]+=g;after()}break;
+ case'moverIni':ui.modo={tipo:'mover',de:i};renderBanner();draw();toast('Toque numa favela sua vizinha.');break;
+ case'cancelaModo':ui.modo=null;renderBanner();draw();break;
+ case'confirmaMov':{const m=ui.mov;if(!m||S.acoes<1)return;S.ef[m.de]-=m.n;S.ef[m.para]+=m.n;S.acoes--;ui.sel=m.para;ui.tela='jogo';fecharSheet();after();break}
+ case'qg':if(fundarQG(P,i))after();break;
+ case'atk':abrirAtaque(i,'atk');break;
+ case'mobIni':ui.modo={tipo:'mob',alvo:i};ui.tela='jogo';renderBanner();draw();toast('Toque na favela sua que vai mobilizar.');break;
+ case'parcIni':abrirParc(i);break;
+ case'parcEsc':{const x=b.dataset.e;ui.parc={e:x,m:Math.max(1,Math.round(sobra(x,i)*.6))};abrirAtaque(i,'parc');break}
+ case'desert':{const r=comprarDesertores(P,i);if(!r){toast('Não foi possível comprar agora.');return}toast(`${r.k} integrantes deixaram ${entSigla(S.dono[i])}; ${r.ganho} vieram para você.`);after();break}
+ case'investir':abrirInvestir(i);break;
+ case'inv':{if(investir(P,i,b.dataset.k)){after();abrirInvestir(i)}else toast('Caixa insuficiente.');break}
+ case'bonus':{if(bonusTropa(P,i)){after();abrirInvestir(i)}else toast('Não foi possível pagar o bônus.');break}
+ case'joint':abrirAtaque(i,'joint');break;
+ case'op':abrirAtaque(i,'op');break;
+ case'bope':abrirAtaque(i,'bope');break;
+ case'pular':if(ui.suspRev)ui.suspRev();break;
+ case'comojogar':ui.tela='comojogar';abrirTela();break;
+ case'tglSom':case'tglSusp':{const pf=prefSom();if(a==='tglSom')pf.som=!pf.som;else pf.susp=!pf.susp;lsSet(SOMK,pf);abrirTela();break}
+ case'ocup':abrirAtaque(i,'ocup');break;
+ case'confirmaAtk':{const at=ui.atk;if(!at||S.acoes<1||jaAtacou(P,at.i))return;let r;const d0=S.ef[at.i],dono0=S.dono[at.i],nm=nome(at.i);
+  const chAntes=at.tipo==='op'||at.tipo==='ocup'||at.tipo==='bope'?1:chance(P,at.i,at.n,at.tipo==='joint',at.tipo==='mob'?{src:ui.mobSrc}:at.tipo==='parc'&&ui.parc?{parc:ui.parc}:{});
+  if(at.tipo==='bope'){r=bope(at.i);if(!r){toast('Sem verba ou BOPE indisponível.');return}}
+  else if(at.tipo==='op'||at.tipo==='ocup'){r=operacao(at.i,at.n,at.tipo==='ocup');if(!r){toast('Sem verba, efetivo ou influência suficiente.');return}}
+  else if(at.tipo==='joint'){if(E.caixa<120)return;E.caixa-=120;const ok=rnd()<clamp(.5+S.clima/200+E.inf/200,.1,.95)&&S.E.pm.pool>40;if(!ok){log('A PM recusou a operação conjunta.','pm');toast(`A PM recusou a operação conjunta. O pedido custou ${money(120)}.`);r=atacar(P,at.i,at.n)}else r=atacar(P,at.i,at.n,{joint:true})}
+  else if(at.tipo==='mob'){r=atacar(P,at.i,at.n,{src:ui.mobSrc});if(r)S.acoes=1}
+  else if(at.tipo==='parc'){const pc=ui.parc,c=custoParc(at.i);if(!pc||E.caixa<c||E.inf<5)return;E.inf-=5;
+   if(rnd()<chanceParc(P,pc.e,at.i)){E.caixa-=c;relMuda(P,pc.e,4);r=atacar(P,at.i,at.n,{parc:pc})}else{relMuda(P,pc.e,-2);log(`${entNome(pc.e)} recusou a aliança pontual em ${nome(at.i)}.`,P);toast(`${entSigla(pc.e)} recusou. Você perdeu só 5 de influência.`);ui.atk=null;ui.parc=null;ui.tela='jogo';fecharSheet();after();break}}
+  else{r=atacar(P,at.i,at.n);if(P==='pcc')S.E.pcc.atkMes=1}
+  if(!r)return;if(r.ok&&chAntes<.35&&S.ach)A().zebra=true;S.acoes--;ui.parc=null;ui.atk=null;checaFim();
+  const pmT=at.tipo==='op'||at.tipo==='ocup'||at.tipo==='bope',dn=dono0==='neu'?'o grupo local':entSigla(dono0);
+  const perdi=at.tipo==='bope'?r.perdas:pmT?at.n-r.a:at.n-r.ar,resta=pmT?r.d:r.dr,perdeu=Math.max(0,d0-(r.ok?0:resta));
+  const cab=at.tipo==='bope'?'BOPE ocupou a área':at.tipo==='op'?(r.ok?'Grupo desarticulado':'Operação concluída'):at.tipo==='ocup'?(r.ok?'Área ocupada':'Ocupação fracassou'):r.ok?'Vitória':'Ataque repelido';
+  const linhas=at.tipo==='bope'?[`${esc(nm)} agora é da PM, com ${S.ef[at.i]} agentes de guarnição.`,'O BOPE volta a ficar disponível em 4 meses.']:
+   [pmT?`A PM enviou ${at.n} e perdeu ${perdi}.`:`Você enviou ${at.n} e perdeu ${perdi}.`,`${esc(dn[0].toUpperCase()+dn.slice(1))} perdeu ${perdeu}${r.ok?'':` e ficou com ${resta}`}.`,
+    r.ok?(at.tipo==='op'?'A área ficou sem domínio armado.':at.tipo==='ocup'?'A área passa a ser da PM.':'A favela é sua e fica 2 meses em disputa.'):at.tipo==='op'?'O grupo segue no local, mais fraco.':'Dá para tentar de novo a partir do mês que vem.'];
+  const bom=r.ok||at.tipo==='op';
+  confronto(nm,()=>{ui.tela='jogo';if(S.fim){ui.tela='fim';abrirTela()}else resultado(nm,cab,linhas,bom);after()});break}
+ case'neg':{if(S.acoes<1||jaAtacou(P,i))return;const r=negociar(i);if(r===null){toast('Sem caixa ou influência.');return}marcaAtq(P,i);S.acoes--;toast(r?'Negociação fechada: a favela é sua.':'Negociação fracassou.');checaFim();after();break}
+ case'arrego':{const g=arrego(i);toast(`+${money(g)} para a PM. Aprovação −5.`);after();break}
+ case'intel':if(inteligencia(i)){toast('Efetivo da região revelado por 4 meses.');after()}break;
+ case'refFront':abrirReforco();break;
+ case'refFrontOk':{const u=reforcarFronteira(P,+b.dataset.v);if(u){toast(`+${u} homens distribuídos pela linha de frente.`)}else toast('Nada a reforçar.');after();abrirPainel();break}
+ case'reorg':{if(S.acoes<1)return;const m=reorganizar(P);S.acoes--;toast(`${m} homens remanejados para a linha de frente.`);after();abrirPainel();break}
+ case'socGeral':{const g=socialGeral(P);toast(g?`${money(g)} em ação social: +8 de apoio nas favelas com apoio baixo.`:'Nenhuma favela com apoio abaixo de 50.');after();abrirPainel();break}
+ case'pmRec':if(E.caixa>=60){E.caixa-=60;E.pool+=20;after();abrirPainel()}break;
+ case'lobby':if(lobby(P)){after();abrirPainel()}break;
+ case'armar':if(armar(P)){after();abrirPainel()}break;
+ case'acerto':if(acerto()){after();abrirPainel()}break;
+ case'lavagem':{const v=lavagem();if(v){toast(`${money(v)} em lavagem. Retorno no próximo mês.`);after();abrirPainel()}break}
+ case'tregua':case'alianca':{const r=proposta(P,b.dataset.e,a==='tregua'?'tregua':'alianca');toast(r==='ok'?'Proposta aceita.':r==='nao'?'Proposta recusada.':'Influência insuficiente.');after();abrirDiplo();break}
+ case'romper':romper(P,b.dataset.e);after();abrirDiplo();break;
+ case'editor':ui.editor=true;ui.tela='jogo';fecharSheet();renderBanner();renderTop();renderInfo();$('#toast').classList.remove('on');break;
+ case'sairEditor':ui.editor=false;ui.revisar=false;ui.desenho=null;ui.juntar=null;renderBanner();renderTop();renderInfo();draw();if(!S){ui.tela='escolha';abrirTela()}break;
+ case'revisar':ui.revisar=!ui.revisar;renderBanner();draw();break;
+ case'edImp':{ui.form.i=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));break}
+ case'edTag':{const t=b.dataset.v,s=new Set(ui.form.t);s.has(t)?s.delete(t):s.add(t);ui.form.t=[...s];b.setAttribute('aria-pressed',s.has(t));break}
+ case'salvaEd':{const fm=ui.form,v=lerForm();if(!v.n){toast('Dê um nome ao território.');return}
+  if(fm.kind==='novo'){const nid='N'+Date.now().toString(36);EDIT.nv[nid]={n:v.n,x:v.x,o:v.o,p:v.p,i:v.i,t:v.t,d:v.d};EDIT.g[nid]=fm.g;qgSet(v,nid);ui.tela='jogo';fecharSheet();salvarMapa(true,'Território criado.');break}
+  if(fm.kind==='juntar'){const jid='J'+Date.now().toString(36);EDIT.j[jid]={m:fm.m,n:v.n,x:v.x,o:v.o,p:v.p,i:v.i,t:v.t,d:v.d};for(const old of fm.velhos)delete EDIT.j[old];qgLimpa([...fm.m,...fm.velhos]);qgSet(v,jid);ui.juntar=null;ui.tela='jogo';fecharSheet();salvarMapa(true,'Territórios juntados.');break}
+  const id=fm.id,f=FV[IDX.get(id)];
+  if(f.membros)Object.assign(EDIT.j[id],{n:v.n,x:v.x,o:v.o,p:v.p,i:v.i,t:v.t,d:v.d});
+  else if(f.novo)Object.assign(EDIT.nv[id],{n:v.n,x:v.x,o:v.o,p:v.p,i:v.i,t:v.t,d:v.d});
+  else{const b0=D.f[BIDX.get(id)];const e={...(EDIT.e[id]||{})};const put=(k,val,orig)=>{if(JSON.stringify(val)===JSON.stringify(orig))delete e[k];else e[k]=val};
+   put('n',v.n,b0.n);put('x',v.x,b0.x);put('o',v.o,b0.o);put('p',v.p,b0.p);put('i',v.i,b0.i??3);put('t',v.t,b0.t||[]);put('d',v.d,b0.d??defPadrao(b0.p));
+   if(Object.keys(e).length)EDIT.e[id]=e;else delete EDIT.e[id]}
+  qgSet(v,id);ui.tela='jogo';fecharSheet();salvarMapa(false,'Território atualizado.');break}
+ case'restaura':{const id=ui.form.id;delete EDIT.e[id];delete EDIT.g[id];qgLimpa([id]);ui.tela='jogo';fecharSheet();salvarMapa(true,'Dados originais restaurados.');break}
+ case'separar':{const id=ui.form.id;delete EDIT.j[id];delete EDIT.g[id];qgLimpa([id]);ui.tela='jogo';fecharSheet();ui.sel=-1;salvarMapa(true,'Junção desfeita.');break}
+ case'remover':{const f=FV[IDX.get(ui.form.id)];sheet(`<div class="inner"><h2>Remover ${esc(f.n)}?</h2><p>O território sai do jogo${f.membros?' junto com as áreas que formam essa junção':''}. ${f.novo?'Territórios desenhados à mão não podem ser recuperados.':'Dá pra trazer de volta pelo botão Removidos, na barra do editor.'}</p><div class="row"><button class="btn" data-a="fechar">Cancelar</button><button class="btn pri" data-a="removerOk">Remover</button></div></div>`);break}
+ case'removerOk':{const id=ui.form.id,f=FV[IDX.get(id)];const tira=x=>{if(BIDX.has(x))EDIT.e[x]={...(EDIT.e[x]||{}),del:true};else{delete EDIT.nv[x];delete EDIT.g[x]}};
+  if(f.membros){f.membros.forEach(tira);delete EDIT.j[id];delete EDIT.g[id]}else tira(id);qgLimpa([id,...(f.membros||[])]);ui.sel=-1;ui.tela='jogo';fecharSheet();salvarMapa(true,'Território removido.');break}
+ case'redesenhar':{ui.desenho={alvo:ui.form.id,pts:[]};ui.tela='jogo';fecharSheet();renderBanner();draw();toast('Toque no mapa para marcar o novo contorno.');break}
+ case'desNovo':ui.juntar=null;ui.desenho={alvo:null,pts:[]};renderBanner();draw();break;
+ case'desUndo':if(ui.desenho){ui.desenho.pts.pop();renderBanner();draw()}break;
+ case'desCancel':ui.desenho=null;renderBanner();draw();break;
+ case'desOk':{const ds=ui.desenho;if(!ds||ds.pts.length<3)return;const g=encRing(ds.pts);ui.desenho=null;renderBanner();
+  if(ds.alvo){EDIT.g[ds.alvo]=g;salvarMapa(true,'Contorno redesenhado.');break}
+  const a=areaOf(g),p=Math.max(30,Math.round(a*DENS));ui.form={kind:'novo',g};sheet(formTerr({n:'',x:'',o:'neu',qg:false,p,i:2,t:[],d:defPadrao(p),info:`Área desenhada: ${fmt(a/1e4)} ha. População sugerida pela área.`},'Novo território',`<div class="row" style="margin-top:12px"><button class="btn pri" data-a="salvaEd">Criar território</button><button class="btn" data-a="fechar">Cancelar</button></div>`));break}
+ case'removidos':{const ids=removidos();sheet(`<div class="inner"><h2>Territórios removidos</h2><p class="mute small">${ids.length} fora do jogo. Restaurar devolve o território com os dados que ele tinha.</p>${ids.map(id=>{const f=D.f[BIDX.get(id)];return`<div class="row" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:8px 0"><span>${esc(EDIT.e[id].n||f.n)}<br><small class="mute">${esc(f.z||'')}</small></span><button class="btn sm" data-a="restauraDel" data-v="${esc(id)}">Restaurar</button></div>`}).join('')}<div class="row" style="margin-top:12px"><button class="btn" data-a="fechar">Fechar</button></div></div>`);break}
+ case'restauraDel':{const id=b.dataset.v;if(EDIT.e[id]){delete EDIT.e[id].del;if(!Object.keys(EDIT.e[id]).length)delete EDIT.e[id]}ui.tela='jogo';fecharSheet();salvarMapa(true,'Território restaurado.');break}
+ case'juntarIni':ui.desenho=null;ui.juntar=new Set(ui.sel>=0?[ui.sel]:[]);renderBanner();draw();break;
+ case'juntarCancel':ui.juntar=null;renderBanner();draw();break;
+ case'juntarOk':{const sel=[...(ui.juntar||[])];if(sel.length<2)return;const m=[],velhos=[];for(const i of sel){const f=FV[i];if(f.membros){velhos.push(String(f.id));m.push(...f.membros)}else m.push(String(f.id))}
+  const fs=sel.map(i=>FV[i]);const p=fs.reduce((t,f)=>t+f.p,0);const big=fs.slice().sort((a,b)=>b.p-a.p)[0];const ow={};fs.forEach(f=>ow[f.o]=(ow[f.o]||0)+f.p);const o=Object.entries(ow).sort((a,b)=>b[1]-a[1])[0][0];
+  ui.form={kind:'juntar',m:[...new Set(m)],velhos};sheet(formTerr({n:big.x||big.n,x:big.x,o,qg:false,p,i:Math.max(...fs.map(f=>f.i||1)),t:[...new Set(fs.flatMap(f=>f.t||[]))],d:fs.reduce((t,f)=>t+(f.d??defPadrao(f.p)),0),info:`Juntando ${fs.length} territórios: ${esc(fs.slice(0,6).map(f=>f.n).join(', '))}${fs.length>6?'…':''}. População e força somadas.`},'Juntar territórios',`<div class="row" style="margin-top:12px"><button class="btn pri" data-a="salvaEd">Juntar</button><button class="btn" data-a="fechar">Cancelar</button></div>`));break}
+ }
+});
+window.addEventListener('resize',()=>{renderInfo()});
+
+/* ================= boot ================= */
+function start(data){
+ const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});Promise.all([get('favelas.json'),get('base_estado.json'),get('edicoes.json').catch(()=>null)]).then(([d,b,ed])=>{const loc=lsGet(EDK);if(loc&&loc.e)EDIT=loc;else if(ed&&ed.e)EDIT={e:ed.e||{},qg:ed.qg||{},j:ed.j||{},nv:ed.nv||{},g:ed.g||{}};prepData(d);prepBase(b);
+  if(data&&data.S&&data.S.ver&&RAW.vers[data.S.ver]&&data.S.ver!==VER)setVersao(data.S.ver);if(data&&data.S&&data.S.ver===VER&&data.S.dono&&data.S.dono.length===N){S=data.S;iniNovos();ui.aceito=!!data.aceito;ui.tela=data.tela==='jogo'?'jogo':ui.aceito?'escolha':'termo'}
+  resize();fit();V.fitted=true;render();carregaEdicoes();
+  const warm=['lo00','lo0','lo1','lo2','T'];const idle=window.requestIdleCallback||(f=>setTimeout(f,120));const next=()=>{const k=warm.shift();if(!k||!BASE)return;try{void BASE[k]}catch(e){}idle(next)};setTimeout(()=>idle(next),1500)}).catch(()=>{sheet('<div class="inner"><h2>Não foi possível carregar o mapa</h2><p>Recarregue a página para tentar de novo.</p></div>',true)});
+}
+try{if(document.fonts&&document.fonts.load)Promise.all(['400 12px "Fira Sans"','500 12px "Fira Sans"','600 12px "Fira Sans"','700 12px "Fira Sans"','italic 500 12px "Fira Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>draw());}catch(e){}
+document.fonts&&document.fonts.ready.then(()=>draw());
+window.claude?.hot?.snapshot?.(()=>({S,tela:ui.tela,aceito:ui.aceito}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
